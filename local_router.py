@@ -22,15 +22,16 @@ _LANG_CODES = {
 
 # "apri X" → app/siti noti: apertura istantanea 0 LLM, SILENZIOSA (niente conferma vocale: è un esecutore).
 # Le chiavi sono già minuscole e senza punteggiatura (come `t` in try_local_command).
+# Solo URL ufficiali noti: MAI URL inventati (regola esecutore n.4 del system prompt).
 _OPEN_APPS = {
-    # Browser
+    # --- Browser ---
     "chrome": "chrome", "google chrome": "chrome", "edge": "msedge", "microsoft edge": "msedge",
     "firefox": "firefox", "brave": "brave", "opera": "opera", "vivaldi": "vivaldi",
-    # Office & scrittura
+    # --- Office & scrittura ---
     "word": "winword", "excel": "excel", "powerpoint": "powerpnt",
     "notepad": "notepad", "blocco note": "notepad",
     "vscode": "code", "vs code": "code", "visual studio code": "code",
-    # Sistema Windows
+    # --- Sistema Windows ---
     "esplora risorse": "explorer", "explorer": "explorer", "cartelle": "explorer",
     "impostazioni": "ms-settings:", "settings": "ms-settings:",
     "gestione attività": "taskmgr", "task manager": "taskmgr",
@@ -38,19 +39,77 @@ _OPEN_APPS = {
     "prompt dei comandi": "cmd", "cmd": "cmd", "prompt": "cmd",
     "terminale": "cmd", "terminal": "cmd", "powershell": "powershell",
     "pannello di controllo": "control",
-    # Media, comunicazione & gaming
+    # --- Media, comunicazione & gaming (app native) ---
     "spotify": "spotify", "vlc": "vlc", "discord": "discord", "telegram": "telegram",
     "whatsapp": "whatsapp", "steam": "steam",
-    # Studio & trading
+    # --- Studio & trading (app native) ---
     "stata": "stata", "metatrader": "terminal64", "mt5": "terminal64", "mt4": "terminal",
-    # Siti web (aperti come URL, di default in Chrome)
-    "youtube": "https://www.youtube.com", "gmail": "https://mail.google.com",
-    "google": "https://www.google.com", "github": "https://github.com",
+    # --- Google ---
+    "google": "https://www.google.com",
+    "google maps": "https://maps.google.com", "maps": "https://maps.google.com",
+    "youtube": "https://www.youtube.com", "youtube music": "https://music.youtube.com",
+    "gmail": "https://mail.google.com",
+    "drive": "https://drive.google.com", "google drive": "https://drive.google.com",
+    "calendario": "https://calendar.google.com", "google calendar": "https://calendar.google.com", "calendar": "https://calendar.google.com",
+    "keep": "https://keep.google.com", "google keep": "https://keep.google.com",
+    "google foto": "https://photos.google.com", "google photos": "https://photos.google.com", "photos": "https://photos.google.com",
+    "meet": "https://meet.google.com", "google meet": "https://meet.google.com",
+    "traduttore": "https://translate.google.com", "google traduttore": "https://translate.google.com", "translate": "https://translate.google.com",
+    "notizie": "https://news.google.com", "google news": "https://news.google.com",
+    "google voli": "https://www.google.com/travel/flights", "google flights": "https://www.google.com/travel/flights",
+    "colab": "https://colab.research.google.com",
+    # --- AI ---
     "chatgpt": "https://chatgpt.com", "gemini": "https://gemini.google.com",
-    "netflix": "https://www.netflix.com", "prime video": "https://www.primevideo.com",
-    "facebook": "https://www.facebook.com", "linkedin": "https://www.linkedin.com",
-    "instagram": "https://www.instagram.com", "twitter": "https://twitter.com",
-    "x": "https://x.com", "amazon": "https://www.amazon.it",
+    "claude": "https://claude.ai", "copilot": "https://copilot.microsoft.com",
+    "perplexity": "https://www.perplexity.ai", "grok": "https://grok.com",
+    "deepseek": "https://chat.deepseek.com", "notebooklm": "https://notebooklm.google.com",
+    "huggingface": "https://huggingface.co", "hugging face": "https://huggingface.co",
+    # --- Social ---
+    "facebook": "https://www.facebook.com", "instagram": "https://www.instagram.com",
+    "twitter": "https://twitter.com", "x": "https://x.com", "tiktok": "https://www.tiktok.com",
+    "linkedin": "https://www.linkedin.com", "reddit": "https://www.reddit.com",
+    "pinterest": "https://www.pinterest.com",
+    "whatsapp web": "https://web.whatsapp.com", "telegram web": "https://web.telegram.org",
+    # --- Streaming & media ---
+    "netflix": "https://www.netflix.com",
+    "prime video": "https://www.primevideo.com", "amazon prime": "https://www.primevideo.com",
+    "disney": "https://www.disneyplus.com", "disney plus": "https://www.disneyplus.com", "disney+": "https://www.disneyplus.com",
+    "twitch": "https://www.twitch.tv", "now tv": "https://www.nowtv.it",
+    # --- Sviluppo ---
+    "github": "https://github.com", "gitlab": "https://gitlab.com",
+    "stackoverflow": "https://stackoverflow.com", "stack overflow": "https://stackoverflow.com",
+    "mdn": "https://developer.mozilla.org", "npm": "https://www.npmjs.com", "pypi": "https://pypi.org",
+    # --- Shopping (IT) ---
+    "amazon": "https://www.amazon.it", "ebay": "https://www.ebay.it", "subito": "https://www.subito.it",
+    "aliexpress": "https://www.aliexpress.com", "mediamarket": "https://www.mediamarket.it",
+    "unieuro": "https://www.unieuro.it", "euronics": "https://www.euronics.it", "tronyx": "https://www.tronyx.it",
+    # --- Viaggi ---
+    "booking": "https://www.booking.com", "airbnb": "https://www.airbnb.it",
+    "italotreno": "https://www.italotreno.it", "trenitalia": "https://www.trenitalia.com",
+    "ryanair": "https://www.ryanair.com", "easyjet": "https://www.easyjet.com",
+    # --- News (IT) ---
+    "rainews": "https://www.rainews.it", "repubblica": "https://www.repubblica.it",
+    "corriere": "https://www.corriere.it",
+    "il sole": "https://www.ilsole24ore.com", "sole": "https://www.ilsole24ore.com", "sole24ore": "https://www.ilsole24ore.com",
+    "ansa": "https://www.ansa.it", "fanpage": "https://www.fanpage.it", "open": "https://www.open.online",
+    # --- Studio & dizionari ---
+    "wikipedia": "https://it.wikipedia.org", "wiki": "https://it.wikipedia.org",
+    "treccani": "https://www.treccani.it", "wordreference": "https://www.wordreference.com",
+    "udemy": "https://www.udemy.com", "coursera": "https://www.coursera.org", "duolingo": "https://www.duolingo.com",
+    # --- Finanza ---
+    "tradingview": "https://www.tradingview.com", "investing": "https://www.investing.com",
+    # --- Cloud, file & meeting ---
+    "onedrive": "https://onedrive.live.com", "dropbox": "https://www.dropbox.com", "mega": "https://mega.nz",
+    "outlook": "https://outlook.live.com",
+    "teams": "https://teams.microsoft.com", "microsoft teams": "https://teams.microsoft.com",
+    "zoom": "https://zoom.us",
+    # --- Servizi IT ---
+    "poste": "https://www.poste.it",
+    # --- Motori di ricerca ---
+    "bing": "https://www.bing.com", "duckduckgo": "https://duckduckgo.com", "ddg": "https://duckduckgo.com",
+    # --- Design & immagini ---
+    "canva": "https://www.canva.com", "figma": "https://www.figma.com",
+    "unsplash": "https://unsplash.com", "pexels": "https://www.pexels.com",
 }
 
 

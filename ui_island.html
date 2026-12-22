@@ -106,6 +106,8 @@
   .primary-row .chip { flex: 1; text-align: center; padding: 5px 6px; font-size: 11.5px; }
   .more-tray { display: none; flex-wrap: wrap; gap: 4px; padding: 6px; border-radius: 10px; background: rgba(255,255,255,0.03); border: 1px solid rgba(246,244,239,0.08); }
   .more-tray.show { display: flex; }
+  .tray-sec { width: 100%; font-size: 9.5px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--fg-dim); margin: 5px 0 1px; }
+  .tray-sec:first-child { margin-top: 0; }
 
   /* Conversation feed */
   .feed { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; padding-right: 2px; }
@@ -171,7 +173,7 @@
   <div id="island" class="island">
     <div class="bar">
       <div id="miniPearl" class="mini-pearl pywebview-drag-region" title="Trascina AtoMic"></div>
-      <input id="prompt" class="prompt-input" type="text" placeholder="Scrivi, traduci o parla ad AtoMic..." autocomplete="off" />
+      <input id="prompt" class="prompt-input" type="text" placeholder="Parla o scrivi un comando... (es. apri Spotify)" autocomplete="off" />
       <button id="btnMic" class="icon-btn mic-on" title="Microfono ON/OFF (Ctrl+Shift+M)" onclick="apiCall('toggle_voice')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
           <rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="17" x2="12" y2="22"/>
@@ -214,30 +216,34 @@
         </div>
       </div>
 
-      <!-- 5 primary actions (zero clutter) -->
+      <!-- 4 primary actions (zero clutter: il resto vive nel tray o si dice a voce) -->
       <div class="primary-row">
         <button id="chipRec" class="chip" title="Registra una skill 0-token" onclick="apiCall('toggle_record_skill')">● Rec</button>
         <button id="chipTrans" class="chip" title="Modalità traduttore live (tasto destro per cambiare coppia)" onclick="apiCall('toggle_translator')" oncontextmenu="event.preventDefault();apiCall('cycle_translator_pair')">Traduttore</button>
         <button id="chipEyes" class="chip cobalt" title="Visione schermo ON/OFF" onclick="apiCall('toggle_vision')">Occhi ON</button>
-        <button class="chip" title="Apri ultimo file dal telefono" onclick="apiCall('open_last_drop')">Drop</button>
         <button id="chipMore" class="chip" title="Tutti gli strumenti" onclick="toggleMore()">Altro ▾</button>
       </div>
 
-      <!-- Collapsible secondary power tray -->
+      <!-- Collapsible secondary power tray, organized in sections -->
       <div id="moreTray" class="more-tray">
-        <button id="chipProfile" class="chip" onclick="apiCall('cycle_profile')">Generale</button>
-        <button class="chip" onclick="apiCall('send_prompt', 'lista skill');toggleMore(false)">Skill</button>
-        <button id="chipHist" class="chip" onclick="toggleHistory()">Cronologia</button>
-        <button class="chip" onclick="apiCall('quick_handoff');toggleMore(false)">Handoff</button>
+        <div class="tray-sec">Voce & Lingue</div>
+        <button class="chip" onclick="apiCall('cycle_translator_pair')">Lingue</button>
         <button id="chipAudioPC" class="chip" onclick="apiCall('toggle_sys_audio')">Audio PC</button>
-        <button id="chipStealth" class="chip cobalt" onclick="apiCall('toggle_stealth')">Invisibile</button>
-        <button id="chipTutor" class="chip" onclick="apiCall('toggle_tutor')">Tutor</button>
-        <button id="chipSafe" class="chip" onclick="apiCall('toggle_safe_mode')">Sicuro</button>
+        <div class="tray-sec">PC & Telefono</div>
         <button class="chip" onclick="apiCall('send_prompt', 'mostra numeri');toggleMore(false)">Numeri</button>
         <button class="chip" onclick="apiCall('send_prompt', 'stato pc');toggleMore(false)">Stato PC</button>
-        <button class="chip" onclick="apiCall('cycle_translator_pair')">Lingue</button>
-        <button id="chipSetup" class="chip" onclick="toggleSetup();toggleMore(false)">Chiavi</button>
+        <button class="chip" onclick="apiCall('quick_handoff');toggleMore(false)">Handoff</button>
+        <button class="chip" title="Apri ultimo file dal telefono" onclick="apiCall('open_last_drop');toggleMore(false)">Drop</button>
+        <div class="tray-sec">Modalità</div>
+        <button id="chipProfile" class="chip" onclick="apiCall('cycle_profile')">Generale</button>
+        <button id="chipTutor" class="chip" onclick="apiCall('toggle_tutor')">Tutor</button>
+        <button id="chipSafe" class="chip" onclick="apiCall('toggle_safe_mode')">Sicuro</button>
+        <button id="chipStealth" class="chip cobalt" onclick="apiCall('toggle_stealth')">Invisibile</button>
+        <div class="tray-sec">Dati & Skill</div>
+        <button class="chip" onclick="apiCall('send_prompt', 'lista skill');toggleMore(false)">Skill</button>
+        <button id="chipHist" class="chip" onclick="toggleHistory()">Cronologia</button>
         <button class="chip" onclick="apiCall('export_chat');toggleMore(false)">Esporta</button>
+        <button id="chipSetup" class="chip" onclick="toggleSetup();toggleMore(false)">Chiavi</button>
       </div>
 
       <div id="feed" class="feed"></div>

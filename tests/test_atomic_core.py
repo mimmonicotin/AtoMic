@@ -123,6 +123,29 @@ class TestLocalRouter(unittest.TestCase):
             self.assertTrue(ok)
             self.assertTrue(msg.startswith("Impossibile"))
 
+    def test_fast_path_recognizes_many_sites(self):
+        cases = {
+            "netflix": "https://www.netflix.com",
+            "disney": "https://www.disneyplus.com",
+            "wikipedia": "https://it.wikipedia.org",
+            "google maps": "https://maps.google.com",
+            "calendario": "https://calendar.google.com",
+            "ebay": "https://www.ebay.it",
+            "booking": "https://www.booking.com",
+            "traduttore": "https://translate.google.com",
+            "claude": "https://claude.ai",
+            "tiktok": "https://www.tiktok.com",
+            "il sole": "https://www.ilsole24ore.com",
+            "stack overflow": "https://stackoverflow.com",
+        }
+        for say, url in cases.items():
+            with mock.patch.object(win_tools, "quick_open_windows_summary", return_value=""), \
+                 mock.patch.object(win_tools, "apri_app_o_url", return_value="Aperto: x.") as m_open:
+                ok, msg = local_router.try_local_command("apri " + say)
+                self.assertTrue(ok, say)
+                self.assertEqual(msg, "__SILENT__", say)
+                m_open.assert_called_once_with(url)
+
 
 class TestExecutorPersona(unittest.TestCase):
     def test_system_prompt_forces_executor_silence(self):
