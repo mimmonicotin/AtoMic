@@ -95,6 +95,55 @@ class TestLocalRouter(unittest.TestCase):
         ok2, _ = local_router.try_local_command("spiegami perché l'equilibrio di Cournot e Bertrand differiscono")
         self.assertFalse(ok2)
 
+    def test_fast_path_open_known_app_is_silent(self):
+        with mock.patch.object(win_tools, "quick_open_windows_summary", return_value=""), \
+             mock.patch.object(win_tools, "apri_app_o_url", return_value="Aperto: spotify.") as m_open:
+            ok, msg = local_router.try_local_command("apri spotify")
+            self.assertTrue(ok)
+            self.assertEqual(msg, "__SILENT__")
+            m_open.assert_called_once_with("spotify")
+
+    def test_fast_path_open_web_app_is_silent(self):
+        with mock.patch.object(win_tools, "quick_open_windows_summary", return_value=""), \
+             mock.patch.object(win_tools, "apri_app_o_url", return_value="Aperto: https://www.youtube.com.") as m_open:
+            ok, msg = local_router.try_local_command("avvia youtube")
+            self.assertTrue(ok)
+            self.assertEqual(msg, "__SILENT__")
+            m_open.assert_called_once_with("https://www.youtube.com")
+
+    def test_fast_path_open_unknown_target_passthrough(self):
+        with mock.patch.object(win_tools, "quick_open_windows_summary", return_value=""):
+            ok, _ = local_router.try_local_command("apri lapescedinonnaesiste")
+            self.assertFalse(ok)
+
+    def test_fast_path_open_failure_is_spoken(self):
+        with mock.patch.object(win_tools, "quick_open_windows_summary", return_value=""), \
+             mock.patch.object(win_tools, "apri_app_o_url", return_value="Impossibile aprire 'spotify': absent"):
+            ok, msg = local_router.try_local_command("apri spotify")
+            self.assertTrue(ok)
+            self.assertTrue(msg.startswith("Impossibile"))
+
+
+class TestExecutorPersona(unittest.TestCase):
+    def test_system_prompt_forces_executor_silence(self):
+        fake_requests = mock.MagicMock()
+        try:
+            with mock.patch.dict(sys.modules, {"requests": fake_requests}):
+                import engine_nvidia
+                prompts = (
+                    engine_nvidia.build_system_prompt("it", "generale"),
+                    engine_nvidia.build_system_prompt("en", "focus"),
+                    engine_nvidia.build_system_prompt("auto", "studio"),
+                )
+        finally:
+            sys.modules.pop("engine_nvidia", None)
+        for p in prompts:
+            low = p.lower()
+            self.assertIn("esecutore", low)
+            self.assertIn("non spiegare mai", low)
+            self.assertIn("silenzio", low)
+            self.assertIn("fatto", low)
+
 
 class TestMcpServerFailClosed(unittest.TestCase):
     def test_no_shell_or_kill_tools_exposed(self):

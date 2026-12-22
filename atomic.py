@@ -257,6 +257,8 @@ class AtoMicBridge:
         self.busy = False
         self.status_text = "Pronto · In ascolto"
         self.chat_log: list[str] = []
+        # Cronologia persistente locale (JSONL) per il pannello ricerca dell'isola — stile hex, 0 cloud.
+        self._history_path = Path(os.environ.get("LOCALAPPDATA", str(Path.home() / "AppData" / "Local"))) / "AtoMic" / "chat_history.jsonl"
 
         self.window = None
         self.pill_w, self.pill_h = 28, 28
@@ -414,7 +416,44 @@ class AtoMicBridge:
         if not clean:
             return
         self.chat_log.append(f"**{role}**: {clean}")
+        self._persist_history(role, clean, kind)
         self._js(f"window.uiAddMessage && window.uiAddMessage({json.dumps(role)}, {json.dumps(clean)}, {json.dumps(kind)})")
+
+    def _persist_history(self, role: str, text: str, kind: str):
+        """Scrive una riga JSONL nella cronologia locale. Best-effort: non blocca MAI l'esecuzione."""
+        try:
+            self._history_path.parent.mkdir(parents=True, exist_ok=True)
+            if self._history_path.exists() and self._history_path.stat().st_size > 4_000_000:
+                lines = self._history_path.read_text(encoding="utf-8", errors="replace").splitlines()
+                self._history_path.write_text("\n".join(lines[-2000:]), encoding="utf-8")
+            rec = {"ts": time.strftime("%d/%m %H:%M"), "role": str(role), "kind": str(kind), "text": text}
+            with open(self._history_path, "a", encoding="utf-8") as f:
+                f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+        except Exception:
+            pass
+
+    def load_history(self, limit: int = 200):
+        """Ritorna le voci più recenti della cronologia locale (ordine: dal più vecchio al più nuovo)."""
+        try:
+            if not self._history_path.exists():
+                return []
+            lines = self._history_path.read_text(encoding="utf-8", errors="replace").splitlines()
+            out = []
+            for ln in lines[-max(1, int(limit)):]:
+                try:
+                    rec = json.loads(ln)
+                    if rec.get("text"):
+                        out.append({
+                            "ts": str(rec.get("ts", "")),
+                            "role": str(rec.get("role", "")),
+                            "kind": str(rec.get("kind", "bot")),
+                            "text": str(rec.get("text", "")),
+                        })
+                except Exception:
+                    continue
+            return out
+        except Exception:
+            return []
 
     def _confirm_sensitive_tool(self, tool_name: str, args: dict, force_confirm: bool = False) -> bool:
         if not self.safe_mode and not force_confirm:
@@ -760,6 +799,13 @@ class AtoMicBridge:
                     if self.translator_enabled:
                         self.toggle_translator()
                     return
+                if local_res == "__SILENT__":
+                    # Esecutore: azione completata in silenzio, solo traccia scritta nella card.
+                    self.local_actions += 1
+                    self.append_chat("fast-path", f"fast-path → {prompt} ✓", "sys")
+                    self.set_status("0 token · €0,00 · fatto in silenzio")
+                    self._push_state()
+                    return
                 self.local_actions += 1
                 self.append_chat("fast-path", f"fast-path → {local_res}", "sys")
                 self.set_status("0 token · €0,00")
@@ -1026,6 +1072,7 @@ class JSApi:
     def send_prompt(self, t): return self._b.send_prompt(t)
     def save_keys(self, g, n, l="auto", f="", gr=""): return self._b.save_keys(g, n, l, f, gr)
     def export_chat(self): return self._b.export_chat()
+    def load_history(self, limit=200): return self._b.load_history(limit)
     def resolve_confirm(self, ok): return self._b.resolve_confirm(ok)
     def open_url(self, u): return self._b.open_url(u)
     def quit_app(self): return self._b.quit_app()

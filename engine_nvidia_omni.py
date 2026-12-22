@@ -512,6 +512,11 @@ class NvidiaOmniEngine:
                 # FAST-PATH LOCALE (0 ms, 0 API, 0 rate limit!)
                 handled, local_res = local_router.try_local_command(spoken_text)
                 if handled:
+                    if local_res == "__SILENT__":
+                        # Esecutore: l'azione è avvenuta, nessuna conferma parlata (solo transcript + status).
+                        self.on_transcript("Azione", f"[Fast-Path] {spoken_text} ✓ fatto in silenzio")
+                        self.on_status("⚡ Fatto")
+                        return
                     self.on_transcript("Azione", f"[Fast-Path] {spoken_text} → {local_res[:160]}")
                     self.on_status(f"⚡ {local_res.splitlines()[0][:44]}")
                     if not self._muted and tid == self._turn_id:
@@ -525,6 +530,10 @@ class NvidiaOmniEngine:
             if not extra_jpg:
                 handled, local_res = local_router.try_local_command(spoken_text)
                 if handled:
+                    if local_res == "__SILENT__":
+                        self.on_transcript("Azione", f"[Fast-Path] {spoken_text} ✓ fatto in silenzio")
+                        self.on_status("⚡ Fatto")
+                        return
                     self.on_transcript("Azione", f"[Fast-Path] {spoken_text} → {local_res[:160]}")
                     self.on_status(f"⚡ {local_res.splitlines()[0][:44]}")
                     if not self._muted and tid == self._turn_id:

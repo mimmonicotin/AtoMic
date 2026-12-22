@@ -20,6 +20,39 @@ _LANG_CODES = {
     "arabo": "ar", "arabic": "ar",
 }
 
+# "apri X" → app/siti noti: apertura istantanea 0 LLM, SILENZIOSA (niente conferma vocale: è un esecutore).
+# Le chiavi sono già minuscole e senza punteggiatura (come `t` in try_local_command).
+_OPEN_APPS = {
+    # Browser
+    "chrome": "chrome", "google chrome": "chrome", "edge": "msedge", "microsoft edge": "msedge",
+    "firefox": "firefox", "brave": "brave", "opera": "opera", "vivaldi": "vivaldi",
+    # Office & scrittura
+    "word": "winword", "excel": "excel", "powerpoint": "powerpnt",
+    "notepad": "notepad", "blocco note": "notepad",
+    "vscode": "code", "vs code": "code", "visual studio code": "code",
+    # Sistema Windows
+    "esplora risorse": "explorer", "explorer": "explorer", "cartelle": "explorer",
+    "impostazioni": "ms-settings:", "settings": "ms-settings:",
+    "gestione attività": "taskmgr", "task manager": "taskmgr",
+    "calcolatrice": "calc", "calculator": "calc", "paint": "mspaint",
+    "prompt dei comandi": "cmd", "cmd": "cmd", "prompt": "cmd",
+    "terminale": "cmd", "terminal": "cmd", "powershell": "powershell",
+    "pannello di controllo": "control",
+    # Media, comunicazione & gaming
+    "spotify": "spotify", "vlc": "vlc", "discord": "discord", "telegram": "telegram",
+    "whatsapp": "whatsapp", "steam": "steam",
+    # Studio & trading
+    "stata": "stata", "metatrader": "terminal64", "mt5": "terminal64", "mt4": "terminal",
+    # Siti web (aperti come URL, di default in Chrome)
+    "youtube": "https://www.youtube.com", "gmail": "https://mail.google.com",
+    "google": "https://www.google.com", "github": "https://github.com",
+    "chatgpt": "https://chatgpt.com", "gemini": "https://gemini.google.com",
+    "netflix": "https://www.netflix.com", "prime video": "https://www.primevideo.com",
+    "facebook": "https://www.facebook.com", "linkedin": "https://www.linkedin.com",
+    "instagram": "https://www.instagram.com", "twitter": "https://twitter.com",
+    "x": "https://x.com", "amazon": "https://www.amazon.it",
+}
+
 
 def try_local_command(text: str) -> tuple[bool, str]:
     """Se `text` è un comando locale deterministico, lo esegue subito e ritorna (True, risultato).
@@ -203,7 +236,7 @@ def try_local_command(text: str) -> tuple[bool, str]:
             return True, win_tools.chiudi_app(app)
 
     # 8. Apri / porta davanti finestra GIÀ aperta (0 LLM, 1 passo!)
-    m_open = re.fullmatch(r"(?:apri|porta davanti|focus|open|switch to)\s+(.+?)(?:\s+a schermo intero|\s+fullscreen)?", t)
+    m_open = re.fullmatch(r"(?:apri|avvia|lancia|open|launch|start|porta davanti|focus|switch to)\s+(.+?)(?:\s+a schermo intero|\s+fullscreen)?", t)
     if m_open:
         target = m_open.group(1).strip()
         want_max = "schermo intero" in t or "fullscreen" in t
@@ -219,5 +252,12 @@ def try_local_command(text: str) -> tuple[bool, str]:
             res = win_tools.porta_in_primo_piano(target, massimizza=want_max)
             if res.startswith("Finestra portata"):
                 return True, res
+        # App o sito noto → apri in SILENZIO (0 LLM, 0 token, nessuna conferma vocale)
+        launch = _OPEN_APPS.get(target)
+        if launch:
+            res = win_tools.apri_app_o_url(launch)
+            if res.startswith("Aperto"):
+                return True, "__SILENT__"
+            return True, res  # Errore breve: va parlato, l'utente deve saperlo
 
     return False, ""

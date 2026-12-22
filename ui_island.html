@@ -118,6 +118,27 @@
   .msg.sys.rag { border-color: rgba(59,130,246,0.35); background: rgba(59,130,246,0.08); }
   .tool-tag { font-weight: 700; color: #93C5FD; white-space: nowrap; }
   .tool-res { color: var(--fg-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* Esecuzione silenziosa (modalità Esecutore): conferma verde, zero chiacchiere */
+  .msg.sys.done { border-color: rgba(16,185,129,0.40); background: rgba(16,185,129,0.08); }
+  .msg.sys.done .tool-tag { color: #6EE7B7; }
+  .msg.sys.done .tool-res { color: #A7F3D0; }
+
+  /* Cronologia: ricerca locale sugli errori/comandi passati (stile hex, 0 cloud) */
+  .history-view { display: none; flex: 1; flex-direction: column; gap: 6px; overflow: hidden; padding: 1px 0 2px; }
+  .history-view.show { display: flex; }
+  .hist-search {
+    width: 100%; padding: 6px 9px; border-radius: 8px;
+    border: 1px solid var(--border); background: rgba(0,0,0,0.38);
+    color: var(--fg); font-size: 12px; outline: none; user-select: text;
+  }
+  .hist-search:focus { border-color: var(--cobalt); }
+  .hist-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; padding-right: 2px; }
+  .hist-list::-webkit-scrollbar { width: 4px; }
+  .hist-list::-webkit-scrollbar-thumb { background: rgba(246,244,239,0.16); border-radius: 4px; }
+  .hist-item { font-size: 11.5px; line-height: 1.35; padding: 5px 8px; border-radius: 8px; background: rgba(255,255,255,0.03); border: 1px solid rgba(246,244,239,0.07); user-select: text; word-break: break-word; }
+  .hist-item .hist-meta { color: var(--fg-dim); font-size: 10px; margin-right: 6px; white-space: nowrap; }
+  .hist-item mark { background: rgba(255,79,31,0.35); color: var(--fg); border-radius: 2px; }
+  .hist-empty { font-size: 11px; color: var(--fg-dim); padding: 8px; line-height: 1.4; }
 
   /* Simplified onboarding setup view */
   .setup-view { display: none; flex: 1; flex-direction: column; gap: 6px; overflow-y: auto; padding: 1px 0 2px; }
@@ -206,6 +227,7 @@
       <div id="moreTray" class="more-tray">
         <button id="chipProfile" class="chip" onclick="apiCall('cycle_profile')">Generale</button>
         <button class="chip" onclick="apiCall('send_prompt', 'lista skill');toggleMore(false)">Skill</button>
+        <button id="chipHist" class="chip" onclick="toggleHistory()">Cronologia</button>
         <button class="chip" onclick="apiCall('quick_handoff');toggleMore(false)">Handoff</button>
         <button id="chipAudioPC" class="chip" onclick="apiCall('toggle_sys_audio')">Audio PC</button>
         <button id="chipStealth" class="chip cobalt" onclick="apiCall('toggle_stealth')">Invisibile</button>
@@ -219,6 +241,12 @@
       </div>
 
       <div id="feed" class="feed"></div>
+
+      <!-- Cronologia: ricerca locale nei comandi/azioni passati (persistita in %LOCALAPPDATA%\AtoMic) -->
+      <div id="historyView" class="history-view">
+        <input id="histSearch" class="hist-search" type="text" placeholder="Cerca nella cronologia (comandi, app, risultati)..." autocomplete="off" oninput="renderHistoryItems()" />
+        <div id="histList" class="hist-list"></div>
+      </div>
 
       <!-- Simplified 2-path onboarding -->
       <div id="setupView" class="setup-view">
@@ -269,6 +297,8 @@
   const feedEl = document.getElementById('feed');
   const setupEl = document.getElementById('setupView');
   const moreTray = document.getElementById('moreTray');
+  const historyEl = document.getElementById('historyView');
+  let histItems = [];
 
   function apiCall(fn, ...args) {
     if (window.pywebview && window.pywebview.api && window.pywebview.api[fn]) {
@@ -280,6 +310,7 @@
     if (e.key === 'Enter' && promptEl.value.trim()) {
       const txt = promptEl.value.trim();
       promptEl.value = '';
+      if (historyEl.classList.contains('show')) toggleHistory(false);
       apiCall('send_prompt', txt);
     } else if (e.key === 'Escape') {
       if (document.getElementById('btnStop').classList.contains('show')) {
@@ -305,9 +336,112 @@
   function toggleSetup(force) {
     const show = (typeof force === 'boolean') ? force : !setupEl.classList.contains('show');
     setupEl.classList.toggle('show', show);
-    feedEl.style.display = show ? 'none' : 'flex';
+    if (show) historyEl.classList.remove('show');
+    feedEl.style.display = (show || historyEl.classList.contains('show')) ? 'none' : 'flex';
     document.getElementById('chipSetup').className = 'chip' + (show ? ' ember' : '');
   }
+
+  // ---- Cronologia (ricerca locale, stile hex) ----
+  function toggleHistory(force) {
+    const show = (typeof force === 'boolean') ? force : !historyEl.classList.contains('show');
+    historyEl.classList.toggle('show', show);
+    if (show) {
+      setupEl.classList.remove('show');
+      document.getElementById('chipSetup').className = 'chip';
+      loadHistoryItems();
+      setTimeout(() => document.getElementById('histSearch').focus(), 30);
+    }
+    feedEl.style.display = (historyEl.classList.contains('show') || setupEl.classList.contains('show')) ? 'none' : 'flex';
+  }
+
+  function loadHistoryItems() {
+    histItems = histFallbackFromFeed();
+    renderHistoryItems();
+    if (window.pywebview && window.pywebview.api && window.pywebview.api.load_history) {
+      try {
+        Promise.resolve(window.pywebview.api.load_history(200)).then(function (items) {
+          if (Array.isArray(items) && items.length) {
+            histItems = items;
+            renderHistoryItems();
+          }
+        }).catch(function () {});
+      } catch (e) { /* resta la cronologia della sessione */ }
+    }
+  }
+
+  function histFallbackFromFeed() {
+    const out = [];
+    feedEl.querySelectorAll('.msg').forEach(function (m) {
+      const text = m.textContent.trim();
+      if (!text) return;
+      const isUser = m.classList.contains('user');
+      const isSys = m.classList.contains('sys');
+      const tagEl = m.querySelector('.tool-tag');
+      const role = isUser ? 'Tu' : (isSys && tagEl ? tagEl.textContent : 'AtoMic');
+      out.push({ ts: '', role: role, kind: isUser ? 'user' : (isSys ? 'sys' : 'bot'), text: text });
+    });
+    return out;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function renderHistoryItems() {
+    const q = (document.getElementById('histSearch').value || '').trim().toLowerCase();
+    const list = document.getElementById('histList');
+    list.innerHTML = '';
+    let items = histItems.slice().reverse(); // più recenti prima
+    if (q) {
+      items = items.filter(function (it) {
+        return ((it.text || '') + ' ' + (it.role || '')).toLowerCase().indexOf(q) !== -1;
+      });
+    }
+    if (!items.length) {
+      const d = document.createElement('div');
+      d.className = 'hist-empty';
+      d.textContent = histItems.length
+        ? 'Nessuna corrispondenza.'
+        : 'Cronologia vuota: i comandi eseguiti compariranno qui (ricerca locale, 0 cloud).';
+      list.appendChild(d);
+      return;
+    }
+    items.slice(0, 120).forEach(function (it) {
+      const d = document.createElement('div');
+      d.className = 'hist-item';
+      if (it.ts) {
+        const meta = document.createElement('span');
+        meta.className = 'hist-meta';
+        meta.textContent = it.ts;
+        d.appendChild(meta);
+      }
+      const span = document.createElement('span');
+      const txt = it.text || '';
+      if (q && txt.toLowerCase().indexOf(q) !== -1) {
+        let html = '';
+        const low = txt.toLowerCase();
+        let pos = 0;
+        while (true) {
+          const idx = low.indexOf(q, pos);
+          if (idx === -1) break;
+          html += escapeHtml(txt.slice(pos, idx)) + '<mark>' + escapeHtml(txt.slice(idx, idx + q.length)) + '</mark>';
+          pos = idx + q.length;
+        }
+        html += escapeHtml(txt.slice(pos));
+        span.innerHTML = html;
+      } else {
+        span.textContent = txt;
+      }
+      d.appendChild(span);
+      list.appendChild(d);
+    });
+  }
+
+  document.getElementById('histSearch').addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { e.stopPropagation(); toggleHistory(false); }
+  });
   function saveSetup() {
     apiCall(
       'save_keys',
@@ -370,7 +504,8 @@
       const tagTxt = text.slice(0, idx).trim();
       const resTxt = text.slice(idx + 1).trim();
       const isRag = /cerca_nei_documenti|fast-path|leggi_documento|chiudi_scheda/i.test(tagTxt);
-      div.className = 'msg sys' + (isRag ? ' rag' : '');
+      const isDone = resTxt.indexOf('✓') !== -1;
+      div.className = 'msg sys' + (isDone ? ' done' : (isRag ? ' rag' : ''));
       const tag = document.createElement('span');
       tag.className = 'tool-tag';
       tag.textContent = tagTxt;
