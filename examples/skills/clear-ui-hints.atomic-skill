@@ -1,0 +1,13 @@
+{
+  "schema": "atomic.skill.v1",
+  "id": "clear-ui-hints",
+  "name": "Pulisci schermo / togli numeri",
+  "description": "Rimuove immediatamente gli overlay numerici lasciando pulito il desktop.",
+  "tags": ["uia", "zero-token", "clean"],
+  "risk": "safe",
+  "run_count": 0,
+  "heal_count": 0,
+  "steps": [
+    { "step": 1, "tool": "hide_numbers", "args": {}, "risk": "safe", "note": "Nasconde numeri" }
+  ]
+}

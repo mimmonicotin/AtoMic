@@ -1,0 +1,13 @@
+{
+  "schema": "atomic.skill.v1",
+  "id": "clean-youtube-tab",
+  "name": "Chiudi scheda YouTube (Tab-Safe)",
+  "description": "Chiude solo la scheda YouTube senza mai terminare Chrome/Edge (conferma richiesta).",
+  "tags": ["browser", "safety", "focus"],
+  "risk": "confirm",
+  "run_count": 0,
+  "heal_count": 0,
+  "steps": [
+    { "step": 1, "tool": "close_tab", "args": { "title": "youtube" }, "risk": "confirm", "note": "Tab safety guard" }
+  ]
+}

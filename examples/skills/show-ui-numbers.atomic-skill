@@ -1,0 +1,13 @@
+{
+  "schema": "atomic.skill.v1",
+  "id": "show-ui-numbers",
+  "name": "Mostra etichette numerate UI",
+  "description": "Etichetta ogni bottone e link cliccabile della finestra attiva via UIA (0 token, offline).",
+  "tags": ["uia", "zero-token", "accessibility"],
+  "risk": "safe",
+  "run_count": 0,
+  "heal_count": 0,
+  "steps": [
+    { "step": 1, "tool": "show_numbers", "args": { "filter": "" }, "risk": "safe", "note": "Mostra numeri sovrapposti" }
+  ]
+}

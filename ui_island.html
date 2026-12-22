@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AtoMic</title>
+<style>
+  :root {
+    /* Unified Carbon / Atomic Ember / Cobalt palette (matches Launch Film v2) */
+    --bg-island: rgba(11, 12, 16, 0.96);
+    --bg-panel: rgba(20, 23, 31, 0.96);
+    --bg-chip: rgba(246, 244, 239, 0.06);
+    --bg-chip-hover: rgba(246, 244, 239, 0.13);
+    --border: rgba(246, 244, 239, 0.12);
+    --fg: #F6F4EF;
+    --fg-dim: #8E95A5;
+    --ember: #FF4F1F;
+    --ember-soft: rgba(255, 79, 31, 0.16);
+    --cobalt: #3B82F6;
+    --cobalt-soft: rgba(59, 130, 246, 0.18);
+    --amber: #F59E0B;
+    --amber-soft: rgba(245, 158, 11, 0.18);
+    --red: #EF4444;
+    --red-soft: rgba(239, 68, 68, 0.16);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+  html, body {
+    width: 100%; height: 100%;
+    background: transparent;
+    overflow: hidden;
+    font-family: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+    color: var(--fg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .island {
+    display: flex; width: 100%; height: 100%;
+    background: linear-gradient(180deg, rgba(16,18,24,0.97), var(--bg-island));
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    overflow: hidden; flex-direction: column;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.06);
+  }
+
+  /* Top input bar */
+  .bar {
+    height: 48px; padding: 0 10px 0 14px;
+    display: flex; align-items: center; gap: 9px;
+    border-bottom: 1px solid rgba(246,244,239,0.08);
+  }
+  .mini-pearl {
+    width: 16px; height: 16px; border-radius: 50%; flex-shrink: 0; cursor: grab;
+    background: radial-gradient(circle at 32% 28%, #FFE5DA 0%, #FF7B4A 38%, #C23612 85%);
+    box-shadow: 0 0 12px rgba(255,79,31,0.55);
+    transition: background 0.2s, box-shadow 0.2s;
+  }
+  .mini-pearl.state-busy { background: radial-gradient(circle at 32% 28%, #FFF7D6 0%, #FBBF24 40%, #B45309 85%); box-shadow: 0 0 14px rgba(245,158,11,0.7); }
+  .mini-pearl.state-translate, .mini-pearl.state-audiopc { background: radial-gradient(circle at 32% 28%, #DBEAFE 0%, #60A5FA 40%, #1D4ED8 85%); box-shadow: 0 0 14px rgba(59,130,246,0.7); }
+  .mini-pearl.state-dictate { background: radial-gradient(circle at 32% 28%, #EDE9FE 0%, #A78BFA 40%, #6D28D9 85%); box-shadow: 0 0 14px rgba(139,92,246,0.65); }
+  .mini-pearl.state-muted { background: radial-gradient(circle at 32% 28%, #FEE2E2 0%, #EF4444 45%, #7F1D1D 85%); box-shadow: none; }
+
+  .prompt-input {
+    flex: 1; background: transparent; border: none; outline: none;
+    color: var(--fg); font-size: 13px; user-select: text;
+  }
+  .prompt-input::placeholder { color: var(--fg-dim); }
+
+  .icon-btn {
+    width: 30px; height: 30px; border-radius: 9px; border: 1px solid transparent;
+    background: var(--bg-chip); color: var(--fg);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; transition: background 0.15s, border-color 0.15s, color 0.15s;
+  }
+  .icon-btn:hover { background: var(--bg-chip-hover); border-color: var(--border); }
+  .icon-btn.mic-on { color: #FF8C61; background: var(--ember-soft); border-color: rgba(255,79,31,0.4); }
+  .icon-btn.mic-off { color: #FCA5A5; background: var(--red-soft); border-color: rgba(239,68,68,0.4); }
+  .icon-btn.close-btn:hover { color: #FCA5A5; background: var(--red-soft); }
+  .icon-btn svg { width: 14px; height: 14px; stroke-width: 2; }
+
+  /* Confirm bar (fail-closed approval) */
+  .confirm-bar {
+    display: none; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 8px 12px; background: var(--amber-soft); border-bottom: 1px solid rgba(245,158,11,0.4);
+  }
+  .confirm-bar.show { display: flex; }
+  .confirm-text { font-size: 11.5px; color: #FDE68A; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .panel { flex: 1; display: flex; flex-direction: column; overflow: hidden; padding: 8px 12px 10px; gap: 7px; }
+  .meta-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .status-txt { font-size: 11.5px; color: var(--fg-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .chip {
+    border: 1px solid var(--border); background: var(--bg-chip); color: var(--fg-dim);
+    border-radius: 7px; padding: 3px 8px; font-size: 11px; font-weight: 600;
+    cursor: pointer; white-space: nowrap; transition: all 0.14s;
+  }
+  .chip:hover { background: var(--bg-chip-hover); color: var(--fg); }
+  .chip.ember { color: #FFB499; background: var(--ember-soft); border-color: rgba(255,79,31,0.5); }
+  .chip.cobalt { color: #BFDBFE; background: var(--cobalt-soft); border-color: rgba(59,130,246,0.5); }
+  .chip.warn { color: #FDE68A; background: var(--amber-soft); border-color: rgba(245,158,11,0.45); }
+  .chip.stop-btn { display: none; color: #FEE2E2; background: var(--red-soft); border-color: rgba(239,68,68,0.6); font-weight: 700; }
+  .chip.stop-btn.show { display: inline-flex; align-items: center; gap: 3px; }
+
+  /* Clean 5-button primary row + collapsible More tray */
+  .primary-row { display: flex; gap: 5px; align-items: center; }
+  .primary-row .chip { flex: 1; text-align: center; padding: 5px 6px; font-size: 11.5px; }
+  .more-tray { display: none; flex-wrap: wrap; gap: 4px; padding: 6px; border-radius: 10px; background: rgba(255,255,255,0.03); border: 1px solid rgba(246,244,239,0.08); }
+  .more-tray.show { display: flex; }
+
+  /* Conversation feed */
+  .feed { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; padding-right: 2px; }
+  .feed::-webkit-scrollbar { width: 4px; }
+  .feed::-webkit-scrollbar-thumb { background: rgba(246,244,239,0.16); border-radius: 4px; }
+  .msg { font-size: 12px; line-height: 1.4; padding: 6px 9px; border-radius: 9px; user-select: text; word-break: break-word; }
+  .msg.user { background: var(--ember-soft); border: 1px solid rgba(255,79,31,0.28); align-self: flex-end; max-width: 88%; color: var(--fg); }
+  .msg.bot { background: rgba(255,255,255,0.05); border: 1px solid rgba(246,244,239,0.08); align-self: flex-start; max-width: 94%; }
+  .msg.sys { font-size: 11px; color: var(--fg-dim); background: rgba(255,255,255,0.025); border: 1px solid rgba(246,244,239,0.06); display: flex; gap: 6px; align-items: baseline; }
+  .msg.sys.rag { border-color: rgba(59,130,246,0.35); background: rgba(59,130,246,0.08); }
+  .tool-tag { font-weight: 700; color: #93C5FD; white-space: nowrap; }
+  .tool-res { color: var(--fg-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* Simplified onboarding setup view */
+  .setup-view { display: none; flex: 1; flex-direction: column; gap: 6px; overflow-y: auto; padding: 1px 0 2px; }
+  .setup-view.show { display: flex; }
+  .setup-hero {
+    padding: 7px 10px; border-radius: 9px;
+    background: linear-gradient(135deg, rgba(255,79,31,0.12), rgba(59,130,246,0.10));
+    border: 1px solid rgba(246,244,239,0.12);
+    font-size: 11px; line-height: 1.32; color: var(--fg);
+  }
+  .field-hdr { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--fg-dim); margin-bottom: 2px; }
+  .field-hdr a { color: #93C5FD; cursor: pointer; text-decoration: none; }
+  .setup-input {
+    width: 100%; padding: 5px 8px; border-radius: 7px;
+    border: 1px solid var(--border); background: rgba(0,0,0,0.38);
+    color: var(--fg); font-size: 11.5px; outline: none; user-select: text;
+  }
+  .setup-input:focus { border-color: var(--cobalt); }
+  details.opt-keys { border: 1px solid rgba(246,244,239,0.08); border-radius: 7px; padding: 4px 8px; background: rgba(255,255,255,0.02); }
+  details.opt-keys summary { font-size: 10.5px; color: var(--fg-dim); cursor: pointer; font-weight: 600; }
+  details.opt-keys .opt-body { display: flex; flex-direction: column; gap: 5px; margin-top: 5px; }
+  .setup-foot { display: flex; justify-content: space-between; align-items: center; margin-top: auto; padding-top: 3px; }
+  .btn-sm { border: 1px solid transparent; border-radius: 7px; padding: 4px 10px; font-size: 11px; font-weight: 700; cursor: pointer; }
+  .btn-allow { background: var(--ember); color: #FFF; }
+  .btn-allow:hover { background: #FF6236; }
+  .btn-deny { background: var(--bg-chip); color: var(--fg); border-color: var(--border); }
+</style>
+</head>
+<body>
+  <div id="island" class="island">
+    <div class="bar">
+      <div id="miniPearl" class="mini-pearl pywebview-drag-region" title="Trascina AtoMic"></div>
+      <input id="prompt" class="prompt-input" type="text" placeholder="Scrivi, traduci o parla ad AtoMic..." autocomplete="off" />
+      <button id="btnMic" class="icon-btn mic-on" title="Microfono ON/OFF (Ctrl+Shift+M)" onclick="apiCall('toggle_voice')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="17" x2="12" y2="22"/>
+        </svg>
+      </button>
+      <button class="icon-btn" title="Ritaglia schermo HD (Ctrl+Shift+S)" onclick="apiCall('start_snip')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/>
+        </svg>
+      </button>
+      <button class="icon-btn" title="Riduci a Perla" onclick="apiCall('toggle_drawer')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="18 15 12 9 6 15"/>
+        </svg>
+      </button>
+      <button class="icon-btn close-btn" title="Chiudi AtoMic" onclick="apiCall('quit_app')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+
+    <div id="confirmBar" class="confirm-bar">
+      <div id="confirmText" class="confirm-text">Confermare l'azione?</div>
+      <div style="display:flex;gap:5px;">
+        <button class="btn-sm btn-allow" onclick="apiCall('resolve_confirm', true)">Consenti</button>
+        <button class="btn-sm btn-deny" onclick="apiCall('resolve_confirm', false)">Rifiuta</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="meta-row">
+        <div style="display:flex;align-items:center;gap:6px;min-width:0;flex:1;">
+          <div id="statusTxt" class="status-txt">Pronto · In ascolto</div>
+          <button id="btnStop" class="chip stop-btn" title="Interrompi audio subito (o parlami sopra)" onclick="apiCall('interrupt_speech')">■ Stop</button>
+        </div>
+        <div style="display:flex;gap:4px;align-items:center;">
+          <span id="costPill" class="chip ember" title="Azioni locali eseguite a 0,00 €">0,00 € · 0</span>
+          <button id="chipMode" class="chip cobalt" title="Cambia motore AI" onclick="apiCall('toggle_mode')">Zero-Key</button>
+        </div>
+      </div>
+
+      <!-- 5 primary actions (zero clutter) -->
+      <div class="primary-row">
+        <button id="chipRec" class="chip" title="Registra una skill 0-token" onclick="apiCall('toggle_record_skill')">● Rec</button>
+        <button id="chipTrans" class="chip" title="Modalità traduttore live (tasto destro per cambiare coppia)" onclick="apiCall('toggle_translator')" oncontextmenu="event.preventDefault();apiCall('cycle_translator_pair')">Traduttore</button>
+        <button id="chipEyes" class="chip cobalt" title="Visione schermo ON/OFF" onclick="apiCall('toggle_vision')">Occhi ON</button>
+        <button class="chip" title="Apri ultimo file dal telefono" onclick="apiCall('open_last_drop')">Drop</button>
+        <button id="chipMore" class="chip" title="Tutti gli strumenti" onclick="toggleMore()">Altro ▾</button>
+      </div>
+
+      <!-- Collapsible secondary power tray -->
+      <div id="moreTray" class="more-tray">
+        <button id="chipProfile" class="chip" onclick="apiCall('cycle_profile')">Generale</button>
+        <button class="chip" onclick="apiCall('send_prompt', 'lista skill');toggleMore(false)">Skill</button>
+        <button class="chip" onclick="apiCall('quick_handoff');toggleMore(false)">Handoff</button>
+        <button id="chipAudioPC" class="chip" onclick="apiCall('toggle_sys_audio')">Audio PC</button>
+        <button id="chipStealth" class="chip cobalt" onclick="apiCall('toggle_stealth')">Invisibile</button>
+        <button id="chipTutor" class="chip" onclick="apiCall('toggle_tutor')">Tutor</button>
+        <button id="chipSafe" class="chip" onclick="apiCall('toggle_safe_mode')">Sicuro</button>
+        <button class="chip" onclick="apiCall('send_prompt', 'mostra numeri');toggleMore(false)">Numeri</button>
+        <button class="chip" onclick="apiCall('send_prompt', 'stato pc');toggleMore(false)">Stato PC</button>
+        <button class="chip" onclick="apiCall('cycle_translator_pair')">Lingue</button>
+        <button id="chipSetup" class="chip" onclick="toggleSetup();toggleMore(false)">Chiavi</button>
+        <button class="chip" onclick="apiCall('export_chat');toggleMore(false)">Esporta</button>
+      </div>
+
+      <div id="feed" class="feed"></div>
+
+      <!-- Simplified 2-path onboarding -->
+      <div id="setupView" class="setup-view">
+        <div class="setup-hero">
+          <strong>Parti in 5 secondi a 0 €.</strong><br/>
+          Comandi rapidi, ricerca PDF (4 ms), traduttore e skill locali funzionano subito senza chiavi. Per voce e visione AI basta 1 chiave gratuita:
+        </div>
+        <div>
+          <div class="field-hdr"><span>FreeInference (consigliata · Qwen 3.6 Vision)</span><a onclick="apiCall('open_url','https://freeinference.org')">Ottieni gratis ↗</a></div>
+          <input id="inFi" class="setup-input" type="password" placeholder="fi-..." />
+        </div>
+        <details class="opt-keys">
+          <summary>Altre chiavi gratuite opzionali (Groq, Gemini, NVIDIA)</summary>
+          <div class="opt-body">
+            <div>
+              <div class="field-hdr"><span>Groq (Whisper + GPT-OSS 120B)</span><a onclick="apiCall('open_url','https://console.groq.com/keys')">Chiave ↗</a></div>
+              <input id="inGroq" class="setup-input" type="password" placeholder="gsk_..." />
+            </div>
+            <div>
+              <div class="field-hdr"><span>Gemini (Voce Live)</span><a onclick="apiCall('open_url','https://aistudio.google.com/apikey')">Chiave ↗</a></div>
+              <input id="inGm" class="setup-input" type="password" placeholder="AIza..." />
+            </div>
+            <div>
+              <div class="field-hdr"><span>NVIDIA NIM (Fallback)</span><a onclick="apiCall('open_url','https://build.nvidia.com')">Chiave ↗</a></div>
+              <input id="inNv" class="setup-input" type="password" placeholder="nvapi-..." />
+            </div>
+          </div>
+        </details>
+        <div class="setup-foot">
+          <div style="display:flex;gap:4px;">
+            <button class="chip cobalt" id="lg-auto" onclick="pickLang('auto')">Auto</button>
+            <button class="chip" id="lg-it" onclick="pickLang('it')">IT</button>
+            <button class="chip" id="lg-en" onclick="pickLang('en')">EN</button>
+          </div>
+          <div style="display:flex;gap:5px;">
+            <button class="btn-sm btn-deny" onclick="toggleSetup(false)">Inizia gratis</button>
+            <button class="btn-sm btn-allow" onclick="saveSetup()">Salva sicuro</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  let selectedLang = 'auto';
+  const miniPearl = document.getElementById('miniPearl');
+  const promptEl = document.getElementById('prompt');
+  const feedEl = document.getElementById('feed');
+  const setupEl = document.getElementById('setupView');
+  const moreTray = document.getElementById('moreTray');
+
+  function apiCall(fn, ...args) {
+    if (window.pywebview && window.pywebview.api && window.pywebview.api[fn]) {
+      window.pywebview.api[fn](...args);
+    }
+  }
+
+  promptEl.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && promptEl.value.trim()) {
+      const txt = promptEl.value.trim();
+      promptEl.value = '';
+      apiCall('send_prompt', txt);
+    } else if (e.key === 'Escape') {
+      if (document.getElementById('btnStop').classList.contains('show')) {
+        apiCall('interrupt_speech');
+      } else {
+        apiCall('toggle_drawer');
+      }
+    }
+  });
+
+  function pickLang(code) {
+    selectedLang = code;
+    ['auto','it','en'].forEach(c => {
+      document.getElementById('lg-' + c).className = 'chip' + (c === code ? ' cobalt' : '');
+    });
+  }
+  function toggleMore(force) {
+    const show = (typeof force === 'boolean') ? force : !moreTray.classList.contains('show');
+    moreTray.classList.toggle('show', show);
+    document.getElementById('chipMore').className = 'chip' + (show ? ' ember' : '');
+    document.getElementById('chipMore').textContent = show ? 'Altro ▴' : 'Altro ▾';
+  }
+  function toggleSetup(force) {
+    const show = (typeof force === 'boolean') ? force : !setupEl.classList.contains('show');
+    setupEl.classList.toggle('show', show);
+    feedEl.style.display = show ? 'none' : 'flex';
+    document.getElementById('chipSetup').className = 'chip' + (show ? ' ember' : '');
+  }
+  function saveSetup() {
+    apiCall(
+      'save_keys',
+      document.getElementById('inGm').value.trim(),
+      document.getElementById('inNv').value.trim(),
+      selectedLang,
+      document.getElementById('inFi').value.trim(),
+      document.getElementById('inGroq').value.trim()
+    );
+    toggleSetup(false);
+  }
+
+  window.uiSetState = function(st) {
+    let stateCls = '';
+    if (!st.mic && !st.sys_audio) stateCls = 'state-muted';
+    else if (st.status && st.status.toLowerCase().includes('dettatura')) stateCls = 'state-dictate';
+    else if (st.busy) stateCls = 'state-busy';
+    else if (st.translator) stateCls = 'state-translate';
+    else if (st.sys_audio) stateCls = 'state-audiopc';
+
+    miniPearl.className = 'mini-pearl pywebview-drag-region ' + stateCls;
+    document.getElementById('btnMic').className = 'icon-btn ' + (st.mic ? 'mic-on' : 'mic-off');
+    document.getElementById('statusTxt').textContent = st.status || 'Pronto';
+    document.getElementById('btnStop').classList.toggle('show', !!st.busy);
+    document.getElementById('chipProfile').textContent = st.profile || 'Generale';
+    document.getElementById('chipMode').textContent = st.mode_label || 'Zero-Key';
+    document.getElementById('chipAudioPC').className = 'chip' + (st.sys_audio ? ' cobalt' : '');
+
+    const trBtn = document.getElementById('chipTrans');
+    trBtn.className = 'chip' + (st.translator ? ' cobalt' : '');
+    trBtn.textContent = st.translator ? (st.translator_label || 'IT ⇄ EN') : 'Traduttore';
+
+    const eyes = document.getElementById('chipEyes');
+    eyes.textContent = st.vision ? 'Occhi ON' : 'Occhi OFF';
+    eyes.className = 'chip' + (st.vision ? ' cobalt' : '');
+
+    const stl = document.getElementById('chipStealth');
+    stl.textContent = st.stealth ? 'Invisibile' : 'Visibile';
+    stl.className = 'chip' + (st.stealth ? ' cobalt' : ' warn');
+
+    document.getElementById('chipTutor').className = 'chip' + (st.tutor ? ' cobalt' : '');
+    document.getElementById('chipSafe').className = 'chip' + (st.safe ? ' warn' : '');
+
+    const recBtn = document.getElementById('chipRec');
+    recBtn.className = 'chip' + (st.recording ? ' ember' : '');
+    recBtn.textContent = st.recording ? '■ Stop' : '● Rec';
+
+    const costEl = document.getElementById('costPill');
+    if (costEl && typeof st.local_actions === 'number') {
+      costEl.textContent = '0,00 € · ' + st.local_actions;
+    }
+    if (st.show_setup) toggleSetup(true);
+  };
+
+  window.uiAddMessage = function(role, text, kind) {
+    const div = document.createElement('div');
+    const k = kind || 'bot';
+    if (k === 'sys' && typeof text === 'string' && text.includes('→')) {
+      const idx = text.indexOf('→');
+      const tagTxt = text.slice(0, idx).trim();
+      const resTxt = text.slice(idx + 1).trim();
+      const isRag = /cerca_nei_documenti|fast-path|leggi_documento|chiudi_scheda/i.test(tagTxt);
+      div.className = 'msg sys' + (isRag ? ' rag' : '');
+      const tag = document.createElement('span');
+      tag.className = 'tool-tag';
+      tag.textContent = tagTxt;
+      const body = document.createElement('span');
+      body.className = 'tool-res';
+      body.textContent = resTxt;
+      body.title = resTxt;
+      div.appendChild(tag);
+      div.appendChild(body);
+    } else {
+      div.className = 'msg ' + k;
+      div.textContent = text;
+    }
+    feedEl.appendChild(div);
+    feedEl.scrollTop = feedEl.scrollHeight;
+  };
+
+  window.uiShowConfirm = function(show, text) {
+    const bar = document.getElementById('confirmBar');
+    document.getElementById('confirmText').textContent = text || '';
+    bar.classList.toggle('show', !!show);
+  };
+</script>
+</body>
+</html>

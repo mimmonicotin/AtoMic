@@ -1,0 +1,63 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "atomic-mcp"
+version = "2.5.0"
+description = "Ultra-lightweight Windows AI desktop copilot with 4-6 ms local SQLite FTS5 RAG, DPI-aware UI Automation X-Ray, and fail-closed MCP server."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+keywords = ["mcp", "windows", "ai-copilot", "rag", "sqlite-fts5", "ui-automation", "viva"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Win32 (MS Windows)",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: Microsoft :: Windows",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+]
+dependencies = []
+
+[project.optional-dependencies]
+desktop = [
+    "pywebview>=5.0",
+    "requests>=2.31",
+    "Pillow>=10.0",
+    "mss>=9.0",
+    "numpy>=1.26",
+    "sounddevice>=0.4.6",
+    "edge-tts>=6.1",
+    "pypdf>=4.0",
+]
+fast-pdf = ["pymupdf>=1.24"]
+
+[project.scripts]
+atomic-mcp = "atomic_mcp:main"
+
+[project.urls]
+Homepage = "https://github.com/mimmonicotin/AtoMic"
+Repository = "https://github.com/mimmonicotin/AtoMic"
+Companion = "https://github.com/mimmonicotin/Viva-Android"
+
+[tool.setuptools]
+py-modules = [
+    "atomic_mcp",
+    "atomic_skills",
+    "author_security",
+    "continuity",
+    "doc_rag",
+    "episodic_memory",
+    "live_translator",
+    "local_router",
+    "secure_vault",
+    "skill_security",
+    "super_tools",
+    "tool_router",
+    "viva_client",
+    "win_ocr",
+    "win_tools",
+]

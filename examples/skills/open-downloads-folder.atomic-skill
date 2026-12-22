@@ -1,0 +1,13 @@
+{
+  "schema": "atomic.skill.v1",
+  "id": "open-downloads-folder",
+  "name": "Apri cartella Downloads",
+  "description": "Apre rapidamente la cartella Downloads (esempio di skill confermata a 0 token).",
+  "tags": ["files", "quick"],
+  "risk": "confirm",
+  "run_count": 0,
+  "heal_count": 0,
+  "steps": [
+    { "step": 1, "tool": "open_app_or_url", "args": { "target": "explorer shell:Downloads" }, "risk": "confirm", "note": "Apre Downloads" }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "schema": "atomic.skill.v1",
+  "id": "focus-study-workspace",
+  "name": "Prepara scrivania studio",
+  "description": "Porta in primo piano il reader PDF e massimizza la finestra per concentrarti.",
+  "tags": ["study", "focus", "pdf"],
+  "risk": "safe",
+  "run_count": 0,
+  "heal_count": 0,
+  "steps": [
+    { "step": 1, "tool": "focus_window", "args": { "title": "pdf", "maximize": true }, "risk": "safe", "expect_window_contains": "pdf", "note": "Massimizza PDF" }
+  ]
+}

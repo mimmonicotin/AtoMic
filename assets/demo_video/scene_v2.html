@@ -1,0 +1,694 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8" />
+<title>AtoMic v2.4.0 — Launch Film v2 (Carbon / Ember / Cobalt)</title>
+<style>
+  :root {
+    --bg: #0A0B0E;
+    --bg2: #12141B;
+    --surface: #151821;
+    --surface2: #1C202B;
+    --ivory: #F6F4EF;
+    --steel: #8E95A5;
+    --dim: #525969;
+    --line: rgba(246, 244, 239, 0.11);
+    --line-strong: rgba(246, 244, 239, 0.22);
+    --ember: #FF4F1F;
+    --ember2: #FF7B4A;
+    --cobalt: #3B82F6;
+    --cobalt2: #60A5FA;
+    --danger: #EF4444;
+    --gold: #F59E0B;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1920px; height: 1080px; overflow: hidden;
+    background: var(--bg); color: var(--ivory);
+    font-family: "Segoe UI", "Inter", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono { font-family: "Consolas", "Cascadia Mono", ui-monospace, monospace; }
+
+  /* Architectural carbon canvas — ZERO green neon */
+  #backdrop {
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(900px 620px at 14% 16%, rgba(255,79,31,0.16), transparent 60%),
+      radial-gradient(900px 620px at 88% 82%, rgba(59,130,246,0.15), transparent 60%),
+      linear-gradient(160deg, #08090C 0%, #101218 52%, #090A0D 100%);
+  }
+  #blueprint {
+    position: fixed; inset: 0; opacity: 0.16;
+    background-image:
+      linear-gradient(rgba(246,244,239,0.09) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(246,244,239,0.09) 1px, transparent 1px);
+    background-size: 72px 72px;
+    mask-image: radial-gradient(ellipse 85% 80% at 50% 50%, #000 30%, transparent 100%);
+  }
+  #flash {
+    position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 60;
+  }
+
+  /* Minimal Swiss top bar */
+  #hud {
+    position: fixed; top: 32px; left: 60px; right: 60px;
+    display: flex; align-items: center; justify-content: space-between;
+    z-index: 40; font-size: 17px; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--steel);
+  }
+  .hud-brand { display: flex; align-items: center; gap: 12px; color: var(--ivory); font-weight: 800; letter-spacing: 0.06em; }
+  .ember-mark {
+    width: 14px; height: 14px; border-radius: 50%;
+    background: radial-gradient(circle at 32% 30%, #FFE2D6, var(--ember) 60%, #7C1D04 100%);
+    box-shadow: 0 0 22px rgba(255,79,31,0.85);
+  }
+  .chip {
+    padding: 6px 14px; border-radius: 6px; font-size: 14px; font-weight: 700;
+    border: 1px solid var(--line-strong); background: rgba(18,20,27,0.82); color: var(--ivory);
+    letter-spacing: 0.08em; text-transform: uppercase;
+  }
+  .chip.ember { border-color: rgba(255,79,31,0.6); background: rgba(255,79,31,0.14); color: #FFB499; }
+  .chip.cobalt { border-color: rgba(59,130,246,0.6); background: rgba(59,130,246,0.14); color: #BFDBFE; }
+  .chip.red { border-color: rgba(239,68,68,0.6); background: rgba(239,68,68,0.16); color: #FCA5A5; }
+
+  /* Scenes */
+  .scene {
+    position: fixed; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 96px 68px 98px;
+    opacity: 0; pointer-events: none;
+  }
+
+  /* Tight caption rail (editorial, minimal) */
+  #caption {
+    position: fixed; bottom: 32px; left: 50%; transform: translateX(-50%);
+    padding: 11px 26px; border-radius: 8px;
+    background: rgba(10,11,14,0.88);
+    border: 1px solid var(--line-strong);
+    font-size: 24px; font-weight: 500; color: var(--ivory);
+    white-space: nowrap; z-index: 45;
+  }
+  #caption b { color: var(--ember2); font-weight: 800; }
+  #caption i { color: var(--cobalt2); font-style: normal; font-weight: 700; }
+
+  #timeline { position: fixed; bottom: 0; left: 0; right: 0; height: 5px; background: rgba(255,255,255,0.08); z-index: 50; }
+  #timeline-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--ember), var(--cobalt)); }
+
+  .card {
+    background: linear-gradient(180deg, rgba(24,27,36,0.95), rgba(15,17,23,0.96));
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    box-shadow: 0 32px 90px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,255,255,0.07);
+  }
+  .kicker {
+    font-size: 16px; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--ember2); margin-bottom: 12px;
+  }
+  .headline {
+    font-size: 66px; font-weight: 900; letter-spacing: -0.04em; line-height: 1.02;
+    text-align: center;
+  }
+
+  /* ===== ACT 1: BRUTAL SPLIT RACE ===== */
+  .race-grid {
+    display: grid; grid-template-columns: 1fr 84px 1fr; align-items: center;
+    width: 1640px; margin-top: 38px;
+  }
+  .racer { padding: 38px 42px; height: 510px; display: flex; flex-direction: column; justify-content: space-between; position: relative; overflow: hidden; }
+  .racer.atomic { border-color: rgba(255,79,31,0.55); box-shadow: 0 32px 100px rgba(255,79,31,0.14), inset 0 1px 0 rgba(255,150,110,0.18); }
+  .big-stat { font-size: 98px; font-weight: 900; letter-spacing: -0.04em; line-height: 1; }
+  .bar-track { height: 22px; border-radius: 6px; background: rgba(255,255,255,0.07); overflow: hidden; margin-top: 10px; }
+  .bar-fill { height: 100%; border-radius: 6px; width: 0%; }
+  .metric-row { display: flex; justify-content: space-between; align-items: baseline; font-size: 23px; margin-top: 22px; color: var(--steel); }
+  .metric-row strong { color: var(--ivory); font-size: 28px; }
+  .vs-col { text-align: center; font-size: 30px; font-weight: 900; color: var(--dim); letter-spacing: 0.1em; }
+  .stamp {
+    position: absolute; top: 108px; right: 38px; padding: 10px 22px; border-radius: 8px;
+    font-size: 24px; font-weight: 900; letter-spacing: 0.1em; text-transform: uppercase;
+    transform: rotate(-6deg); opacity: 0;
+  }
+
+  /* ===== ACT 2: 3D WINDOWS DESKTOP TAKEOVER ===== */
+  .desk-wrap { perspective: 2000px; margin-top: 24px; }
+  .desk {
+    width: 1580px; height: 600px; position: relative; overflow: hidden;
+    background: linear-gradient(145deg, #10131A, #161A25);
+    border: 1px solid var(--line-strong); border-radius: 20px;
+    box-shadow: 0 50px 120px rgba(0,0,0,0.8);
+    transform-style: preserve-3d;
+  }
+  .os-win {
+    position: absolute; border-radius: 12px; background: #1A1E29;
+    border: 1px solid rgba(255,255,255,0.14); overflow: hidden;
+    box-shadow: 0 22px 60px rgba(0,0,0,0.55);
+  }
+  .os-bar {
+    height: 36px; background: #11141C; padding: 0 14px;
+    display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--steel);
+    border-bottom: 1px solid var(--line);
+  }
+  .wd { width: 10px; height: 10px; border-radius: 50%; background: #3B4252; }
+  .os-body { padding: 18px; position: relative; height: calc(100% - 36px); }
+  .ui-el {
+    padding: 12px 18px; border-radius: 8px; font-size: 19px; font-weight: 600;
+    background: #252B3B; border: 1px solid rgba(255,255,255,0.1); color: var(--ivory);
+    position: relative; display: inline-flex; align-items: center; gap: 8px;
+  }
+  .xray-num {
+    position: absolute; top: -11px; left: -11px; width: 28px; height: 28px;
+    border-radius: 6px; background: var(--ember); color: #fff;
+    font-size: 14px; font-weight: 900; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 16px rgba(255,79,31,0.75); opacity: 0;
+  }
+  .pdf-line { height: 11px; border-radius: 4px; background: rgba(255,255,255,0.11); margin-bottom: 12px; }
+  .pdf-line.hit { background: rgba(59,130,246,0.55); }
+  .code-line { font-size: 16px; line-height: 1.7; color: #A6B0C3; }
+  .code-line .kw { color: #FF7B4A; }
+  .code-line .fn { color: #60A5FA; }
+  .desk-island {
+    position: absolute; top: 18px; left: 50%; transform: translateX(-50%);
+    height: 46px; padding: 0 22px; border-radius: 999px;
+    background: rgba(10,11,14,0.92); border: 1px solid rgba(255,79,31,0.55);
+    display: flex; align-items: center; gap: 16px; font-size: 16px; font-weight: 700;
+    box-shadow: 0 14px 40px rgba(0,0,0,0.65); z-index: 15;
+  }
+  .ai-cur {
+    position: absolute; width: 26px; height: 26px; z-index: 25; pointer-events: none;
+    filter: drop-shadow(0 0 10px rgba(255,79,31,0.95));
+  }
+  .laser {
+    position: absolute; height: 3px; background: linear-gradient(90deg, transparent, var(--ember), #fff, var(--ember), transparent);
+    opacity: 0; z-index: 20;
+  }
+  .taskbar {
+    position: absolute; bottom: 0; left: 0; right: 0; height: 42px;
+    background: rgba(9,10,14,0.9); border-top: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: center; gap: 22px; font-size: 15px; color: var(--steel);
+  }
+
+  /* ===== ACT 3: MCP BRAIN UPGRADE ===== */
+  .mcp-grid { display: grid; grid-template-columns: 1.08fr 1fr; gap: 32px; width: 1620px; margin-top: 30px; }
+  .mcp-card { padding: 32px 36px; height: 500px; display: flex; flex-direction: column; }
+  .tool-matrix { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; margin-top: 20px; }
+  .t-cell {
+    height: 36px; border-radius: 6px; font-size: 11px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(255,255,255,0.06); border: 1px solid var(--line); color: var(--steel);
+  }
+  .t-cell.keep { background: rgba(59,130,246,0.22); border-color: rgba(59,130,246,0.7); color: #DBEAFE; }
+  .term-mini {
+    background: #0A0B0F; border: 1px solid var(--line); border-radius: 12px; padding: 20px 24px;
+    font-size: 19px; line-height: 1.7; flex: 1; margin-top: 18px;
+  }
+
+  /* ===== ACT 4: 3-BODY TRIAD ===== */
+  .triad-stage { position: relative; width: 1640px; height: 530px; margin-top: 22px; }
+  .node-card {
+    position: absolute; width: 470px; height: 390px; padding: 28px 30px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .shutter {
+    position: absolute; inset: 0; border-radius: 18px;
+    background: repeating-linear-gradient(-45deg, #0D0F14, #0D0F14 14px, #161A22 14px, #161A22 28px);
+    border: 2px solid var(--ember);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    opacity: 0; z-index: 12;
+  }
+  .pulse-dot {
+    position: absolute; width: 18px; height: 18px; border-radius: 50%;
+    background: var(--cobalt2); box-shadow: 0 0 24px var(--cobalt); opacity: 0; z-index: 18;
+  }
+
+  /* ===== ACT 5: ZERO-TOLERANCE BARRAGE ===== */
+  .barrage { display: grid; grid-template-columns: 1.15fr 180px 0.85fr; width: 1640px; height: 510px; align-items: center; margin-top: 28px; }
+  .atk-item {
+    padding: 16px 22px; border-radius: 10px; margin-bottom: 12px;
+    background: rgba(239,68,68,0.09); border: 1px solid rgba(239,68,68,0.42);
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 21px;
+  }
+  .shield-wall {
+    height: 450px; border-radius: 16px; margin: 0 26px;
+    background: linear-gradient(180deg, rgba(255,79,31,0.18), rgba(59,130,246,0.18));
+    border: 2px solid rgba(246,244,239,0.45);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; font-weight: 900; letter-spacing: 0.1em; font-size: 16px;
+    box-shadow: 0 0 60px rgba(255,79,31,0.22), 0 0 60px rgba(59,130,246,0.2);
+  }
+  .safe-box {
+    padding: 32px; border-color: rgba(59,130,246,0.6);
+    background: linear-gradient(180deg, rgba(59,130,246,0.14), rgba(16,18,24,0.96));
+  }
+
+  /* ===== ACT 6: POWER LOCKUP ===== */
+  .mega-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; width: 1460px; margin: 36px 0 40px; }
+  .mega-tile { padding: 26px 30px; text-align: left; border-left: 4px solid var(--ember); }
+  .mega-tile.blue { border-left-color: var(--cobalt); }
+  .mega-num { font-size: 62px; font-weight: 900; letter-spacing: -0.04em; }
+  .mega-lbl { font-size: 19px; color: var(--steel); margin-top: 4px; }
+</style>
+</head>
+<body>
+<div id="backdrop"></div>
+<div id="blueprint"></div>
+<div id="flash"></div>
+
+<div id="hud">
+  <div class="hud-brand"><span class="ember-mark"></span><span>ATOMIC <span style="color:#FF7B4A;">× VIVA</span></span></div>
+  <div style="display:flex; gap:10px;">
+    <span class="chip ember">v2.4.0</span>
+    <span class="chip">Windows + Android</span>
+    <span class="chip cobalt">MIT · Local-First</span>
+  </div>
+</div>
+
+<!-- ACT 1: BRUTAL BEFORE/AFTER RACE -->
+<section class="scene" id="a1">
+  <div class="kicker">Il confronto senza filtri</div>
+  <h1 class="headline">Stesso lavoro. <span style="color:var(--ember);">3.500×</span> meno attrito.</h1>
+  <div class="race-grid">
+    <div class="card racer">
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="chip red">Cloud / Electron AI</span>
+          <span class="mono" style="color:var(--danger);font-size:20px;">Uploading…</span>
+        </div>
+        <div class="big-stat mono" style="color:#94A3B8;margin-top:26px;" id="r1-time">0.0 s</div>
+        <div class="bar-track"><div class="bar-fill" id="r1-bar" style="background:linear-gradient(90deg,#7F1D1D,#EF4444);"></div></div>
+      </div>
+      <div>
+        <div class="metric-row"><span>RAM all'avvio</span><strong class="mono">631.9 MB</strong></div>
+        <div class="metric-row"><span>Dimensione bundle</span><strong class="mono">213.2 MB</strong></div>
+        <div class="metric-row"><span>Token / mese</span><strong class="mono" style="color:#FCA5A5;" id="r1-cost">20.00 €+</strong></div>
+      </div>
+      <div class="stamp" id="r1-stamp" style="border:3px solid var(--danger);color:#FCA5A5;background:rgba(127,29,29,0.28);">LENTO</div>
+    </div>
+
+    <div class="vs-col">VS</div>
+
+    <div class="card racer atomic">
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="chip ember">AtoMic v2.4.0</span>
+          <span class="mono" style="color:var(--cobalt2);font-size:20px;">100% Locale</span>
+        </div>
+        <div class="big-stat mono" style="color:var(--ivory);margin-top:26px;" id="r2-time">0.0 ms</div>
+        <div class="bar-track"><div class="bar-fill" id="r2-bar" style="background:linear-gradient(90deg,var(--ember),var(--cobalt));"></div></div>
+      </div>
+      <div>
+        <div class="metric-row"><span>Sorgente core</span><strong class="mono">~0.30 MB</strong></div>
+        <div class="metric-row"><span>PDF FTS5 (80 doc / 1.051 pag)</span><strong class="mono" style="color:var(--cobalt2);">4.2 ms</strong></div>
+        <div class="metric-row"><span>Costo replay skill</span><strong class="mono" style="color:var(--ember2);">0.00 €</strong></div>
+      </div>
+      <div class="stamp" id="r2-stamp" style="border:3px solid var(--ember);color:#FFE2D6;background:rgba(255,79,31,0.24);">FATTO ✓</div>
+    </div>
+  </div>
+</section>
+
+<!-- ACT 2: 3D WINDOWS DESKTOP TAKEOVER -->
+<section class="scene" id="a2">
+  <div class="kicker">Controllo nativo Windows UI Automation</div>
+  <h1 class="headline" style="font-size:56px;">Guarda un <span style="color:var(--ember);">AI desktop</span> che si ripara da solo.</h1>
+  <div class="desk-wrap">
+    <div class="desk" id="desk3d">
+      <div class="desk-island">
+        <span class="ember-mark"></span>
+        <span id="d-status" class="mono">UIA X-RAY · 127 ms</span>
+        <span class="chip ember" id="d-rec" style="font-size:13px;padding:4px 10px;">● REC</span>
+        <span class="mono" style="color:var(--cobalt2);" id="d-tok">0 token</span>
+      </div>
+
+      <!-- Left: PDF Viewer -->
+      <div class="os-win" style="left:42px;top:86px;width:540px;height:444px;">
+        <div class="os-bar"><span class="wd"></span><span class="wd"></span><span class="wd"></span><span style="margin-left:8px;">Lecture_Notes.pdf · pag. 14</span></div>
+        <div class="os-body">
+          <div style="font-size:22px;font-weight:800;margin-bottom:16px;">Equilibrio di Nash <span class="chip cobalt" style="font-size:12px;margin-left:8px;">BM25 #1</span></div>
+          <div class="pdf-line" style="width:92%;"></div>
+          <div class="pdf-line hit" style="width:86%;"></div>
+          <div class="pdf-line hit" style="width:74%;"></div>
+          <div class="pdf-line" style="width:90%;"></div>
+          <div class="pdf-line" style="width:65%;"></div>
+          <div style="margin-top:34px;display:flex;gap:14px;flex-wrap:wrap;">
+            <div class="ui-el" id="el-copy">Copia<span class="xray-num">1</span></div>
+            <div class="ui-el" id="el-hl">Evidenzia<span class="xray-num">2</span></div>
+            <div class="ui-el" id="el-exp" style="border-color:rgba(255,79,31,0.55);"><span id="el-exp-txt">Esporta PDF</span><span class="xray-num">3</span></div>
+          </div>
+          <div class="laser" id="d-laser" style="left:16px;right:16px;top:248px;"></div>
+          <div class="chip ember mono" id="d-heal-badge" style="position:absolute;bottom:22px;left:18px;opacity:0;font-size:15px;">✓ AUTO-HEALED · heal_count: 1 · 0 token</div>
+        </div>
+      </div>
+
+      <!-- Right top: Browser -->
+      <div class="os-win" style="left:614px;top:86px;width:924px;height:212px;">
+        <div class="os-bar"><span class="wd"></span><span class="wd"></span><span class="wd"></span><span style="margin-left:8px;">Chrome · Research Workspace</span></div>
+        <div class="os-body" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;">
+          <div class="ui-el">Nuova scheda<span class="xray-num">4</span></div>
+          <div class="ui-el">Chiudi scheda safe<span class="xray-num">5</span></div>
+          <div class="ui-el">Salva bozza .md<span class="xray-num">6</span></div>
+          <div class="ui-el">Undo ultima scrittura<span class="xray-num">7</span></div>
+          <div class="ui-el" style="border-color:rgba(59,130,246,0.55);">Invia al telefono<span class="xray-num">8</span></div>
+        </div>
+      </div>
+
+      <!-- Right bottom: Code / MCP -->
+      <div class="os-win" style="left:614px;top:318px;width:924px;height:212px;">
+        <div class="os-bar"><span class="wd"></span><span class="wd"></span><span class="wd"></span><span style="margin-left:8px;">report-flow.atomic-skill</span></div>
+        <div class="os-body mono code-line">
+          <div><span class="kw">{"schema"</span>: "atomic.skill.v1", <span class="kw">"risk"</span>: "safe", <span class="kw">"tokens_on_replay"</span>: 0,</div>
+          <div>  <span class="kw">"steps"</span>: [{<span class="fn">"tool"</span>: "focus_window"}, {<span class="fn">"tool"</span>: "click_element", <span class="kw">"target"</span>: <span id="d-json-tgt">"Esporta PDF"</span>}]</div>
+          <div>} <span style="color:#60A5FA;" id="d-json-state">// compiling...</span></div>
+        </div>
+      </div>
+
+      <!-- Smooth AI Cursor SVG -->
+      <svg class="ai-cur" id="d-cur" viewBox="0 0 24 24" style="left:220px;top:300px;">
+        <path d="M4 2L20 11L12.5 13.5L9.5 21L4 2Z" fill="#FF4F1F" stroke="#F6F4EF" stroke-width="1.6"/>
+      </svg>
+
+      <div class="taskbar">
+        <span>Windows 11</span><span>·</span><span>DPI-Aware</span><span>·</span><span>Zero Mouse Takeover Fight (&gt;50 px stop)</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ACT 3: MCP BRAIN UPGRADE -->
+<section class="scene" id="a3">
+  <div class="kicker">Upgrade immediato per Claude Code · Cursor · Codex · OpenCode</div>
+  <h1 class="headline" style="font-size:56px;">Taglia il <span style="color:var(--cobalt2);">78.9%</span> dei token. <span style="color:var(--ember);">47.5×</span> più veloce.</h1>
+  <div class="mcp-grid">
+    <div class="card mcp-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 style="font-size:25px;font-weight:800;">Dynamic Tool Router</h3>
+        <span class="chip cobalt mono" id="m-count">38 → 8 tool</span>
+      </div>
+      <p style="color:var(--steel);font-size:19px;margin-top:8px;">Invece di caricare 38 schemi ogni turno, invia solo la toolbox utile.</p>
+      <div class="tool-matrix" id="m-grid"></div>
+      <div style="margin-top:auto;">
+        <div style="display:flex;justify-content:space-between;font-size:20px;margin-bottom:8px;">
+          <span style="color:var(--steel);">Schema token per chiamata</span>
+          <strong class="mono" style="color:var(--ember2);" id="m-pct">-78.9%</strong>
+        </div>
+        <div class="bar-track" style="height:26px;">
+          <div class="bar-fill" id="m-bar" style="background:linear-gradient(90deg,var(--cobalt),var(--ember));"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card mcp-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 style="font-size:25px;font-weight:800;">Warm MCP Stdio Worker</h3>
+        <span class="chip ember mono">47.5× faster</span>
+      </div>
+      <div style="margin-top:26px;">
+        <div style="display:flex;justify-content:space-between;font-size:20px;color:var(--steel);"><span>Cold spawn</span><strong class="mono" style="color:#FCA5A5;">199.4 ms</strong></div>
+        <div class="bar-track"><div class="bar-fill" id="m-cold" style="background:#7F1D1D;"></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:20px;color:var(--steel);margin-top:22px;"><span>Warm persistent worker</span><strong class="mono" style="color:var(--cobalt2);">4.2 ms</strong></div>
+        <div class="bar-track"><div class="bar-fill" id="m-warm" style="background:linear-gradient(90deg,var(--cobalt),#93C5FD);"></div></div>
+      </div>
+      <div class="term-mini mono">
+        <div style="color:var(--dim);">$ python atomic_mcp.py --connect claude-code</div>
+        <div style="color:var(--ivory);margin-top:6px;">→ <span style="color:var(--cobalt2);">tools/call</span> search_documents("Nash")</div>
+        <div style="color:var(--ember2);">← 5 hits · 4.2 ms · [mode=ro]</div>
+        <div style="color:var(--cobalt2);margin-top:8px;">✓ 26 fail-closed MCP tools · zero shell exec</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ACT 4: 3-BODY ECOSYSTEM TRIAD -->
+<section class="scene" id="a4">
+  <div class="kicker">Ecosistema connesso · Privacy di serie</div>
+  <h1 class="headline" style="font-size:56px;">PC, <span style="color:var(--ember);">AtoMic</span> e <span style="color:var(--cobalt2);">Android</span> come un solo cervello.</h1>
+  <div class="triad-stage">
+    <svg width="1640" height="530" style="position:absolute;inset:0;pointer-events:none;">
+      <path d="M 480 265 L 585 265" stroke="rgba(255,79,31,0.55)" stroke-width="3" stroke-dasharray="10 8"/>
+      <path d="M 1055 265 L 1160 265" stroke="rgba(59,130,246,0.65)" stroke-width="3" stroke-dasharray="10 8"/>
+    </svg>
+    <div class="pulse-dot" id="p-drop"></div>
+
+    <!-- Node 1: PC / AtoMic -->
+    <div class="card node-card" style="left:10px;top:70px;border-color:rgba(255,79,31,0.45);">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span class="chip ember">AtoMic PC</span>
+        <span class="mono" style="color:var(--steel);font-size:15px;" id="t-idx">80 PDF</span>
+      </div>
+      <div style="font-size:26px;font-weight:800;margin-top:12px;">Chrome · Incognito / Banking</div>
+      <div style="font-size:19px;color:var(--steel);margin-top:8px;">OCR offline Windows.Media.Ocr + indice FTS5 locale + Privacy Shield.</div>
+      <div class="chip cobalt mono" id="t-ocr-toast" style="opacity:0;align-self:flex-start;margin-top:18px;">+ lavagna.jpg → indicizzata!</div>
+      <div class="shutter" id="t-shutter">
+        <div class="chip ember" style="font-size:20px;padding:10px 22px;">PRIVACY SHIELD ATTIVO</div>
+        <div class="mono" style="color:var(--ivory);font-size:22px;margin-top:18px;">WDA_EXCLUDEFROMCAPTURE</div>
+        <div style="color:var(--steel);font-size:18px;margin-top:8px;">0 pixel inviati</div>
+      </div>
+    </div>
+
+    <!-- Node 2: VIVA Desktop Bridge -->
+    <div class="card node-card" style="left:585px;top:70px;border-color:rgba(246,244,239,0.28);">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span class="chip">VIVA Desktop</span>
+        <span class="mono" style="color:var(--cobalt2);font-size:15px;">TLS-Pinned QR</span>
+      </div>
+      <div style="font-size:28px;font-weight:800;">Fail-Closed Bridge</div>
+      <div class="term-mini mono" style="font-size:16px;flex:0;padding:14px 16px;">
+        <div>GET /atomic/search → <span style="color:var(--cobalt2);">200 (ro)</span></div>
+        <div>POST /atomic/action → <span style="color:var(--ember2);">ATTENDE APPROVA</span></div>
+        <div>esegui_comando → <span style="color:var(--danger);">403 DENIED</span></div>
+      </div>
+      <div style="font-size:17px;color:var(--steel);">Sentinella PC · ricevute SHA-256 · memoria episodica 0 video</div>
+    </div>
+
+    <!-- Node 3: VIVA Android -->
+    <div class="card node-card" style="left:1160px;top:70px;border-color:rgba(59,130,246,0.5);">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span class="chip cobalt">VIVA Android</span>
+        <span class="mono" style="color:var(--steel);font-size:15px;">Compose UI</span>
+      </div>
+      <div style="font-size:26px;font-weight:800;">Continuità &amp; Spatial Drop</div>
+      <div style="padding:18px;border-radius:12px;background:#0F1219;border:1px solid var(--line);font-size:18px;">
+        <div>📷 <b>lavagna_calcolo.jpg</b></div>
+        <div style="color:var(--steel);font-size:15px;margin-top:6px;">Inviata via TLS → OCR offline sul PC</div>
+      </div>
+      <div class="chip ember" id="t-approve" style="align-self:stretch;text-align:center;font-size:17px;padding:12px;">✓ Owner Approva: POST /atomic/action</div>
+    </div>
+  </div>
+</section>
+
+<!-- ACT 5: ZERO-TOLERANCE BARRAGE -->
+<section class="scene" id="a5">
+  <div class="kicker">Sicurezza Supply-Chain · Zero-Tolerance</div>
+  <h1 class="headline" style="font-size:56px;">6 attacchi reali. <span style="color:var(--ember);">6 blocchi istantanei.</span></h1>
+  <div class="barrage">
+    <div id="atk-list">
+      <div class="atk-item mono" id="ak1"><span>powershell.exe</span><span style="color:#FCA5A5;">code_exec_pattern</span></div>
+      <div class="atk-item mono" id="ak2"><span>https://127.0.0.1/admin</span><span style="color:#FCA5A5;">private_ip_forbidden</span></div>
+      <div class="atk-item mono" id="ak3"><span>safe\u202eevil (bidi)</span><span style="color:#FCA5A5;">forbidden_char</span></div>
+      <div class="atk-item mono" id="ak4"><span>аtomic-core (cirillico)</span><span style="color:#FCA5A5;">homoglyph_collision</span></div>
+      <div class="atk-item mono" id="ak5"><span>github_user_id mismatch</span><span style="color:#FCA5A5;">ownership_mismatch</span></div>
+      <div class="atk-item mono" id="ak6"><span>revoked.json sha256</span><span style="color:#FCA5A5;">skill_revoked</span></div>
+    </div>
+    <div class="shield-wall">
+      <div style="font-size:52px;margin-bottom:12px;">⛨</div>
+      <div>10 REGOLE</div>
+      <div style="color:var(--ember2);margin-top:6px;">+ AUTHOR</div>
+      <div style="color:var(--cobalt2);margin-top:6px;">+ KILL</div>
+      <div style="color:var(--cobalt2);">SWITCH</div>
+    </div>
+    <div class="card safe-box" id="safe-pass">
+      <span class="chip cobalt">Solo JSON Dichiarativo</span>
+      <h3 style="font-size:34px;font-weight:900;margin:18px 0 10px;">study-pdf-focus</h3>
+      <div class="mono" style="font-size:18px;color:var(--steel);line-height:1.8;">
+        <div>tier: <span style="color:var(--ivory);">T3 Official Core</span></div>
+        <div>sha256: <span style="color:var(--cobalt2);">verificato ✓</span></div>
+        <div>code_exec: <span style="color:var(--ember2);">0 byte</span></div>
+        <div>import: <span style="color:var(--ivory);">trusted: false → Dry Run</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ACT 6: KINETIC POWER LOCKUP -->
+<section class="scene" id="a6">
+  <div class="kicker">Open Source · MIT · Local-First</div>
+  <h1 class="headline" style="font-size:94px;">AtoMic <span style="color:var(--ember);">×</span> VIVA <span style="color:var(--cobalt2);">×</span> Hub</h1>
+  <div class="mega-grid">
+    <div class="card mega-tile"><div class="mega-num mono">4.2 ms</div><div class="mega-lbl">RAG PDF locale (80 doc)</div></div>
+    <div class="card mega-tile blue"><div class="mega-num mono">47.5×</div><div class="mega-lbl">Worker MCP caldo persistente</div></div>
+    <div class="card mega-tile"><div class="mega-num mono">-78.9%</div><div class="mega-lbl">Token schema MCP (8 / 38)</div></div>
+    <div class="card mega-tile blue"><div class="mega-num mono">26</div><div class="mega-lbl">Tool MCP fail-closed</div></div>
+    <div class="card mega-tile"><div class="mega-num mono">0</div><div class="mega-lbl">Codice eseguibile nell'Hub</div></div>
+    <div class="card mega-tile blue"><div class="mega-num mono">0.00 €</div><div class="mega-lbl">Replay skill &amp; RAG offline</div></div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:14px;align-items:center;">
+    <div class="card mono" style="padding:14px 28px;font-size:24px;border-color:rgba(246,244,239,0.28);background:#0C0E13;">
+      <span style="color:var(--ember2);">$</span> python atomic_mcp.py --connect claude-code <span style="color:var(--dim);"># cursor | codex | opencode</span>
+    </div>
+    <div style="display:flex;gap:16px;align-items:center;">
+      <span class="chip ember mono" style="font-size:22px;padding:12px 26px;text-transform:none;letter-spacing:0;">github.com/mimmonicotin/AtoMic</span>
+      <span class="chip" style="font-size:18px;padding:12px 22px;">MIT · No vector DB · Unsigned preview (SHA-256 verified)</span>
+    </div>
+  </div>
+</section>
+
+<div id="caption"></div>
+<div id="timeline"><div id="timeline-fill"></div></div>
+
+<script>
+const clamp = (x, a=0, b=1) => Math.max(a, Math.min(b, x));
+const ease = (x) => { x = clamp(x); return 1 - Math.pow(1 - x, 3); };
+const easeIO = (x) => { x = clamp(x); return x < 0.5 ? 4*x*x*x : 1 - Math.pow(-2*x+2,3)/2; };
+
+// Populate 38 tool cells (8 highlighted Cobalt = kept)
+const KEEP_IDX = new Set([1, 4, 9, 14, 18, 23, 27, 31]);
+const mGrid = document.getElementById('m-grid');
+for (let i = 0; i < 38; i++) {
+  const d = document.createElement('div');
+  d.className = 't-cell mono' + (KEEP_IDX.has(i) ? ' keep' : '');
+  d.textContent = KEEP_IDX.has(i) ? `T${i+1}` : '·';
+  d.dataset.keep = KEEP_IDX.has(i) ? '1' : '0';
+  mGrid.appendChild(d);
+}
+
+let TIMINGS = [[0,5.2],[5.2,11.2],[11.2,16.8],[16.8,22.4],[22.4,27.2],[27.2,32.0]];
+let TOTAL = 32.0;
+window.setTimings = (arr, total) => { TIMINGS = arr; TOTAL = total; };
+
+const CAPS = [
+  'Cloud AI: <b>631 MB RAM e zero privacy.</b> AtoMic: <i>300 KB, 4.2 ms, un comando.</i>',
+  '<b>X-Ray UIA in 127 ms.</b> Registra una volta: se cambia un bottone, <i>si ripara da solo.</i>',
+  'Upgrade per <i>Claude Code, Cursor, Codex</i>: <b>-78.9% token</b> e <i>47.5× più veloce.</i>',
+  '<b>PC, VIVA e Android</b> uniti. Oscura banca in automatico. Foto → <i>OCR offline.</i>',
+  '<b>6 attacchi reali bloccati.</b> Zero codice eseguibile. Solo <i>JSON verificato + kill switch.</i>',
+  '<b>Provalo in 5 secondi:</b> <i>python atomic_mcp.py --connect claude-code</i> (MIT).',
+];
+
+function sceneOp(t, a, b, fade=0.22) {
+  if (t < a - 0.04 || t > b + 0.04) return 0;
+  return Math.min(clamp((t - a) / fade), clamp((b - t) / fade));
+}
+
+window.setTime = function(t) {
+  document.getElementById('timeline-fill').style.width = `${clamp(t / TOTAL) * 100}%`;
+
+  // Crisp subtle flash hit right on scene cuts
+  let flash = 0;
+  for (let i = 1; i < TIMINGS.length; i++) {
+    const dt = Math.abs(t - TIMINGS[i][0]);
+    if (dt < 0.09) flash = Math.max(flash, (1 - dt / 0.09) * 0.24);
+  }
+  document.getElementById('flash').style.opacity = flash;
+
+  // Caption
+  let cap = '';
+  for (let i = 0; i < TIMINGS.length; i++) {
+    if (t >= TIMINGS[i][0] && t < TIMINGS[i][1] + 0.01) { cap = CAPS[i]; break; }
+  }
+  document.getElementById('caption').innerHTML = cap;
+
+  // Show active scene
+  const ids = ['a1','a2','a3','a4','a5','a6'];
+  for (let i = 0; i < ids.length; i++) {
+    const [a, b] = TIMINGS[i];
+    const el = document.getElementById(ids[i]);
+    el.style.opacity = sceneOp(t, a, b, 0.2);
+    const p = clamp((t - a) / Math.max(0.1, b - a));
+    el.style.transform = `scale(${0.97 + ease(p * 3) * 0.03})`;
+  }
+
+  // ACT 1: Brutal Race
+  const [a1s, a1e] = TIMINGS[0];
+  const p1 = clamp((t - a1s) / (a1e - a1s));
+  const fastP = ease((p1 - 0.12) / 0.16);
+  const slowP = clamp((p1 - 0.12) / 0.85) * 0.38;
+  document.getElementById('r1-time').textContent = `${(p1 * 15.0).toFixed(1)} s`;
+  document.getElementById('r1-bar').style.width = `${slowP * 100}%`;
+  document.getElementById('r2-time').textContent = `${(fastP * 4.2).toFixed(1)} ms`;
+  document.getElementById('r2-bar').style.width = `${fastP * 100}%`;
+  document.getElementById('r2-stamp').style.opacity = ease((p1 - 0.28) / 0.1);
+  document.getElementById('r1-stamp').style.opacity = ease((p1 - 0.58) / 0.1);
+
+  // ACT 2: 3D Desktop Takeover + X-Ray + AI Cursor + Self-Heal
+  const [a2s, a2e] = TIMINGS[1];
+  const p2 = clamp((t - a2s) / (a2e - a2s));
+  const rx = 7 - easeIO(p2) * 5;
+  const ry = -6 + easeIO(p2) * 9;
+  document.getElementById('desk3d').style.transform = `rotateX(${rx}deg) rotateY(${ry}deg) scale(${0.96 + ease(p2*2)*0.04})`;
+  document.querySelectorAll('.xray-num').forEach((n, idx) => {
+    n.style.opacity = ease((p2 - (0.08 + idx * 0.025)) / 0.06);
+  });
+  const cur = document.getElementById('d-cur');
+  const cp = easeIO((p2 - 0.18) / 0.35);
+  cur.style.left = `${980 + (345 - 980) * cp}px`;
+  cur.style.top = `${195 + (350 - 195) * cp}px`;
+  const mutated = p2 > 0.52;
+  const healed = p2 > 0.66;
+  document.getElementById('el-exp-txt').textContent = mutated ? 'Esporta come PDF' : 'Esporta PDF';
+  document.getElementById('el-exp').style.borderColor = healed ? '#3B82F6' : (mutated ? '#F59E0B' : 'rgba(255,79,31,0.55)');
+  document.getElementById('d-laser').style.opacity = (p2 > 0.54 && p2 < 0.72) ? Math.sin(((p2-0.54)/0.18)*Math.PI) : 0;
+  document.getElementById('d-laser').style.top = `${200 + ((p2 - 0.54)/0.18)*130}px`;
+  document.getElementById('d-heal-badge').style.opacity = ease((p2 - 0.66) / 0.08);
+  document.getElementById('d-json-tgt').textContent = healed ? '"Esporta come PDF"' : '"Esporta PDF"';
+  document.getElementById('d-json-state').textContent = healed ? '// ✓ self-healed · replay 0 token' : (mutated ? '// label drift detected!' : '// ● recording UIA...');
+  document.getElementById('d-status').textContent = healed ? 'AUTO-HEALED · 127 ms' : 'UIA X-RAY · 127 ms';
+  document.getElementById('d-rec').textContent = healed ? '■ SAVED' : '● REC';
+
+  // ACT 3: MCP Tool Collapse + 47.5× Bar Race
+  const [a3s, a3e] = TIMINGS[2];
+  const p3 = clamp((t - a3s) / (a3e - a3s));
+  const shrink = ease((p3 - 0.16) / 0.28);
+  document.querySelectorAll('#m-grid .t-cell').forEach((c) => {
+    if (c.dataset.keep === '0') {
+      c.style.opacity = 1 - shrink * 0.88;
+      c.style.transform = `scale(${1 - shrink * 0.35})`;
+    }
+  });
+  document.getElementById('m-bar').style.width = `${(1 - shrink * 0.789) * 100}%`;
+  document.getElementById('m-count').textContent = shrink > 0.5 ? '8 / 38 tool' : '38 tool caricati';
+  document.getElementById('m-pct').textContent = `-${(shrink * 78.9).toFixed(1)}%`;
+  document.getElementById('m-cold').style.width = `${ease((p3 - 0.1) / 0.4) * 100}%`;
+  document.getElementById('m-warm').style.width = `${ease((p3 - 0.1) / 0.15) * 4.2}%`;
+
+  // ACT 4: 3-Body Triad + Privacy Shutter + Spatial Drop Beam
+  const [a4s, a4e] = TIMINGS[3];
+  const p4 = clamp((t - a4s) / (a4e - a4s));
+  const shut = (p4 > 0.15 && p4 < 0.56) ? ease((p4 - 0.15) / 0.08) : clamp(1 - (p4 - 0.56) / 0.08);
+  document.getElementById('t-shutter').style.opacity = shut;
+  const beam = document.getElementById('p-drop');
+  if (p4 >= 0.48 && p4 <= 0.78) {
+    beam.style.opacity = 1;
+    const bp = easeIO((p4 - 0.48) / 0.3);
+    beam.style.left = `${1160 + (450 - 1160) * bp}px`;
+    beam.style.top = `${256 - Math.sin(bp * Math.PI) * 75}px`;
+  } else {
+    beam.style.opacity = 0;
+  }
+  document.getElementById('t-ocr-toast').style.opacity = ease((p4 - 0.76) / 0.08);
+  document.getElementById('t-idx').textContent = p4 >= 0.78 ? '81 PDF (+1)' : '80 PDF';
+
+  // ACT 5: Zero-Tolerance Barrage
+  const [a5s, a5e] = TIMINGS[4];
+  const p5 = clamp((t - a5s) / (a5e - a5s));
+  ['ak1','ak2','ak3','ak4','ak5','ak6'].forEach((id, i) => {
+    const k = ease((p5 - (0.04 + i * 0.09)) / 0.09);
+    const el = document.getElementById(id);
+    el.style.opacity = k;
+    el.style.transform = `translateX(${(1 - k) * -60}px)`;
+  });
+  const sp = ease((p5 - 0.62) / 0.14);
+  document.getElementById('safe-pass').style.opacity = sp;
+  document.getElementById('safe-pass').style.transform = `translateX(${(1 - sp) * 40}px)`;
+
+  // ACT 6: Power Lockup
+  const [a6s, a6e] = TIMINGS[5];
+  const p6 = clamp((t - a6s) / (a6e - a6s));
+  document.querySelectorAll('#a6 .mega-tile').forEach((tile, i) => {
+    const k = ease((p6 - (0.05 + i * 0.06)) / 0.12);
+    tile.style.opacity = k;
+    tile.style.transform = `translateY(${(1 - k) * 24}px)`;
+  });
+};
+window.setTime(0);
+</script>
+</body>
+</html>

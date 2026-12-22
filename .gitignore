@@ -1,0 +1,27 @@
+# Secrets & local configuration (NEVER commit!)
+.env
+*.env
+!config.example.env
+vault.dpapi
+*.dpapi
+
+# Local vendored packages & Python caches
+libs/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Personal notes & macros
+notes/
+macros.json
+
+# PyInstaller build artifacts
+build/
+dist/
+*.spec
+
+# OS & logs
+*.log
+.DS_Store
+Thumbs.db

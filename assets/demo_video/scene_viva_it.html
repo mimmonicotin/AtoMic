@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8" />
+<title>VIVA &amp; VIVA Hub — Launch Film (Carbon / Ember / Cobalt)</title>
+<style>
+  :root {
+    --bg: #0A0B0E; --surface: #151821; --surface2: #1C202B;
+    --ivory: #F6F4EF; --steel: #8E95A5; --dim: #525969;
+    --line: rgba(246,244,239,0.11); --line-s: rgba(246,244,239,0.22);
+    --ember: #FF4F1F; --ember2: #FF7B4A;
+    --cobalt: #3B82F6; --cobalt2: #60A5FA;
+    --danger: #EF4444; --gold: #F59E0B;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1920px; height: 1080px; overflow: hidden;
+    background: var(--bg); color: var(--ivory);
+    font-family: "Segoe UI", "Inter", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono { font-family: "Consolas", "Cascadia Mono", ui-monospace, monospace; }
+  #bg {
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(960px 640px at 86% 18%, rgba(59,130,246,0.18), transparent 60%),
+      radial-gradient(880px 600px at 14% 82%, rgba(255,79,31,0.14), transparent 60%),
+      linear-gradient(160deg, #08090C 0%, #101218 52%, #090A0D 100%);
+  }
+  #grid {
+    position: fixed; inset: 0; opacity: 0.16;
+    background-image:
+      linear-gradient(rgba(246,244,239,0.09) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(246,244,239,0.09) 1px, transparent 1px);
+    background-size: 72px 72px;
+    mask-image: radial-gradient(ellipse 85% 80% at 50% 50%, #000 30%, transparent 100%);
+  }
+  #flash { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 60; }
+  #hud {
+    position: fixed; top: 32px; left: 60px; right: 60px;
+    display: flex; align-items: center; justify-content: space-between;
+    z-index: 40; font-size: 17px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--steel);
+  }
+  .brand { display: flex; align-items: center; gap: 12px; color: var(--ivory); font-weight: 800; }
+  .orb {
+    width: 14px; height: 14px; border-radius: 50%;
+    background: radial-gradient(circle at 32% 30%, #DBEAFE, var(--cobalt) 60%, #1E3A8A 100%);
+    box-shadow: 0 0 22px rgba(59,130,246,0.9);
+  }
+  .chip {
+    padding: 6px 14px; border-radius: 6px; font-size: 14px; font-weight: 700;
+    border: 1px solid var(--line-s); background: rgba(18,20,27,0.85); color: var(--ivory);
+    letter-spacing: 0.07em; text-transform: uppercase; white-space: nowrap;
+  }
+  .chip.ember { border-color: rgba(255,79,31,0.6); background: rgba(255,79,31,0.14); color: #FFB499; }
+  .chip.cobalt { border-color: rgba(59,130,246,0.65); background: rgba(59,130,246,0.16); color: #BFDBFE; }
+  .chip.gold { border-color: rgba(245,158,11,0.6); background: rgba(245,158,11,0.14); color: #FDE68A; }
+  .chip.red { border-color: rgba(239,68,68,0.6); background: rgba(239,68,68,0.16); color: #FCA5A5; }
+  .scene {
+    position: fixed; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; padding: 94px 68px 98px;
+    opacity: 0; pointer-events: none;
+  }
+  #caption {
+    position: fixed; bottom: 32px; left: 50%; transform: translateX(-50%);
+    padding: 11px 26px; border-radius: 8px; background: rgba(10,11,14,0.9);
+    border: 1px solid var(--line-s); font-size: 23px; font-weight: 500; color: var(--ivory);
+    white-space: nowrap; z-index: 45;
+  }
+  #caption b { color: var(--cobalt2); font-weight: 800; }
+  #caption i { color: var(--ember2); font-style: normal; font-weight: 700; }
+  #tl { position: fixed; bottom: 0; left: 0; right: 0; height: 5px; background: rgba(255,255,255,0.08); z-index: 50; }
+  #tl-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--cobalt), var(--ember)); }
+  .card {
+    background: linear-gradient(180deg, rgba(24,27,36,0.96), rgba(14,16,22,0.97));
+    border: 1px solid var(--line); border-radius: 18px;
+    box-shadow: 0 32px 90px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,255,255,0.07);
+  }
+  .kicker {
+    font-size: 16px; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--cobalt2); margin-bottom: 12px;
+  }
+  .headline { font-size: 62px; font-weight: 900; letter-spacing: -0.04em; line-height: 1.03; text-align: center; }
+
+  /* ACT 1: 3-LAYER ECOSYSTEM */
+  .eco-row { display: grid; grid-template-columns: 1fr 70px 1fr 70px 1fr; align-items: center; width: 1620px; margin-top: 40px; }
+  .eco-card { padding: 34px 30px; height: 390px; display: flex; flex-direction: column; justify-content: space-between; }
+  .eco-num { font-size: 16px; font-weight: 800; color: var(--dim); letter-spacing: 0.16em; }
+  .eco-title { font-size: 38px; font-weight: 900; letter-spacing: -0.03em; margin-top: 10px; }
+  .eco-desc { font-size: 20px; color: var(--steel); line-height: 1.45; margin-top: 10px; }
+  .eco-conn { text-align: center; font-size: 34px; color: var(--cobalt2); font-weight: 900; }
+
+  /* ACT 2: VIVA DESKTOP MOCKUP */
+  .desk-ui { width: 1580px; height: 540px; margin-top: 28px; overflow: hidden; display: grid; grid-template-columns: 270px 1fr; }
+  .desk-side { background: #10131A; border-right: 1px solid var(--line); padding: 26px 20px; display: flex; flex-direction: column; gap: 10px; }
+  .nav-item { padding: 12px 16px; border-radius: 10px; font-size: 18px; color: var(--steel); font-weight: 600; }
+  .nav-item.act { background: rgba(59,130,246,0.16); border: 1px solid rgba(59,130,246,0.5); color: var(--ivory); }
+  .desk-main { padding: 28px 34px; display: flex; flex-direction: column; gap: 18px; }
+  .kpi-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .kpi-mini { padding: 16px 18px; border-radius: 12px; background: #11141C; border: 1px solid var(--line); }
+  .kpi-mini .v { font-size: 28px; font-weight: 900; margin-top: 4px; }
+  .hub-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 15px 20px; border-radius: 12px; background: #11141C; border: 1px solid var(--line);
+    font-size: 19px;
+  }
+
+  /* ACT 3: VIVA ANDROID PHONE + PC */
+  .phone-stage { display: grid; grid-template-columns: 420px 120px 1fr; align-items: center; width: 1560px; margin-top: 26px; }
+  .phone {
+    width: 390px; height: 550px; border-radius: 38px; padding: 22px 20px;
+    background: #10131A; border: 3px solid rgba(246,244,239,0.28);
+    box-shadow: 0 36px 90px rgba(0,0,0,0.75); display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .p-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 12px; }
+  .p-tab { text-align: center; font-size: 12px; font-weight: 700; padding: 7px 4px; border-radius: 8px; background: #1A1F2B; color: var(--steel); }
+  .p-tab.act { background: var(--cobalt); color: #fff; }
+  .p-card { background: #171B26; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  .feature-stack { display: flex; flex-direction: column; gap: 18px; }
+  .feat-item { padding: 24px 28px; display: flex; align-items: center; justify-content: space-between; }
+
+  /* ACT 4: VIVA HUB PIPELINE */
+  .pipe-wrap { width: 1620px; margin-top: 34px; }
+  .pipe-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
+  .pipe-step { padding: 26px 20px; height: 220px; display: flex; flex-direction: column; justify-content: space-between; position: relative; }
+  .pipe-step .num { font-size: 14px; font-weight: 800; color: var(--ember2); letter-spacing: 0.14em; }
+  .pipe-step .lbl { font-size: 24px; font-weight: 900; line-height: 1.15; }
+  .pipe-step .sub { font-size: 15px; color: var(--steel); }
+  .cats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 26px; }
+  .cat-card { padding: 24px 28px; display: flex; justify-content: space-between; align-items: center; }
+
+  /* ACT 5: TRUST TIERS T0-T3 + DIFF */
+  .trust-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 28px; width: 1600px; margin-top: 30px; }
+  .tier-row {
+    padding: 20px 24px; border-radius: 14px; margin-bottom: 14px;
+    background: #12151E; border: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: space-between; gap: 18px;
+  }
+  .diff-card { padding: 30px 32px; display: flex; flex-direction: column; justify-content: space-between; }
+  .diff-line { padding: 14px 18px; border-radius: 10px; font-size: 19px; margin-top: 12px; background: #0B0D12; border: 1px solid var(--line); }
+
+  /* ACT 6: FINAL LOCKUP */
+  .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; width: 1460px; margin: 36px 0 38px; }
+  .kpi-tile { padding: 26px 30px; border-left: 4px solid var(--cobalt); }
+  .kpi-tile.em { border-left-color: var(--ember); }
+  .kpi-tile .big { font-size: 60px; font-weight: 900; letter-spacing: -0.04em; }
+  .kpi-tile .lbl { font-size: 19px; color: var(--steel); margin-top: 4px; }
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<div id="grid"></div>
+<div id="flash"></div>
+
+<div id="hud">
+  <div class="brand"><span class="orb"></span><span>VIVA <span style="color:var(--cobalt2);">× HUB</span></span></div>
+  <div style="display:flex; gap:10px;">
+    <span class="chip cobalt">Ecosystem v2.4.0</span>
+    <span class="chip">Desktop · Android · Hub</span>
+    <span class="chip ember">$0 Infra</span>
+  </div>
+</div>
+
+<!-- ACT 1: WHAT IS VIVA -->
+<section class="scene" id="v1">
+  <div class="kicker">Oltre il singolo PC</div>
+  <h1 class="headline">AtoMic è la mano. <span style="color:var(--cobalt2);">VIVA</span> è il sistema nervoso.</h1>
+  <div class="eco-row">
+    <div class="card eco-card" id="e1" style="border-color:rgba(255,79,31,0.45);">
+      <div>
+        <div class="eco-num">01 · PC CONSOLE</div>
+        <div class="eco-title">VIVA Desktop</div>
+        <div class="eco-desc">Centro di controllo locale per PDF, agenti, Sentinella PC, continuità e installazione skill.</div>
+      </div>
+      <span class="chip ember mono" style="align-self:flex-start;">73/73 TEST OK</span>
+    </div>
+    <div class="eco-conn">⇄</div>
+    <div class="card eco-card" id="e2" style="border-color:rgba(59,130,246,0.55);">
+      <div>
+        <div class="eco-num">02 · IN TASCA</div>
+        <div class="eco-title">VIVA Android</div>
+        <div class="eco-desc">Jetpack Compose UI, QR TLS pinnato, ricerca PDF, Spatial Drop e approvazione remota.</div>
+      </div>
+      <span class="chip cobalt mono" style="align-self:flex-start;">TLS-PINNED · ZERO USB</span>
+    </div>
+    <div class="eco-conn">⇄</div>
+    <div class="card eco-card" id="e3" style="border-color:rgba(246,244,239,0.28);">
+      <div>
+        <div class="eco-num">03 · COMMUNITY</div>
+        <div class="eco-title">VIVA Hub</div>
+        <div class="eco-desc">Registry GitHub a costo 0 € con skill 100% JSON dichiarativo, audit autori e kill switch.</div>
+      </div>
+      <span class="chip mono" style="align-self:flex-start;">ZERO CODE EXEC</span>
+    </div>
+  </div>
+</section>
+
+<!-- ACT 2: VIVA DESKTOP -->
+<section class="scene" id="v2">
+  <div class="kicker">01 · VIVA Desktop (Strumenti → AtoMic)</div>
+  <h1 class="headline" style="font-size:56px;">Una sola console per <span style="color:var(--ember2);">tutto</span> il tuo PC.</h1>
+  <div class="card desk-ui">
+    <div class="desk-side">
+      <div style="font-weight:900;font-size:20px;margin-bottom:10px;color:var(--ivory);">VIVA Desktop</div>
+      <div class="nav-item">Progetti</div>
+      <div class="nav-item">Studio &amp; PDF</div>
+      <div class="nav-item">Agenti ROMA</div>
+      <div class="nav-item act">Strumenti → AtoMic</div>
+      <div class="nav-item">Impostazioni (QR TLS)</div>
+      <div style="margin-top:auto;" class="chip cobalt mono">Sentinella: VERDE</div>
+    </div>
+    <div class="desk-main">
+      <div class="kpi-strip">
+        <div class="kpi-mini"><div style="font-size:13px;color:var(--steel);">RAG FTS5 (ro)</div><div class="v mono" style="color:var(--cobalt2);">4.2 ms</div></div>
+        <div class="kpi-mini"><div style="font-size:13px;color:var(--steel);">Worker MCP caldo</div><div class="v mono" style="color:var(--ember2);">47.5×</div></div>
+        <div class="kpi-mini"><div style="font-size:13px;color:var(--steel);">Memoria episodica</div><div class="v mono">0 video</div></div>
+        <div class="kpi-mini"><div style="font-size:13px;color:var(--steel);">Abbinamento phone</div><div class="v mono" style="font-size:22px;margin-top:8px;">QR TLS 5m</div></div>
+      </div>
+      <div style="display:flex;gap:10px;">
+        <span class="chip">Vedi PC (Privacy Shield)</span>
+        <span class="chip">Appunti</span>
+        <span class="chip">Undo</span>
+        <span class="chip ember">Apri ultimo Drop</span>
+        <span class="chip cobalt">Abbina Android (QR TLS)</span>
+      </div>
+      <div style="font-size:16px;font-weight:800;color:var(--steel);letter-spacing:0.1em;margin-top:6px;">COMMUNITY HUB · INSTALLA IN DRY RUN</div>
+      <div class="hub-row" id="d-row1"><span><b>[studio]</b> study-pdf-focus · <span class="mono" style="color:var(--steel);">@atomic-core</span></span><span style="display:flex;gap:8px;"><span class="chip cobalt">T3 Official</span><span class="chip ember">Dry Run</span></span></div>
+      <div class="hub-row" id="d-row2"><span><b>[dev]</b> dev-focus-vscode · <span class="mono" style="color:var(--steel);">@atomic-core</span></span><span style="display:flex;gap:8px;"><span class="chip cobalt">T3 Official</span><span class="chip">safe</span></span></div>
+      <div class="hub-row" id="d-row3"><span><b>[daily]</b> daily-close-social-tab · <span class="mono" style="color:var(--steel);">@atomic-core</span></span><span style="display:flex;gap:8px;"><span class="chip cobalt">T3 Official</span><span class="chip gold">confirm</span></span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ACT 3: VIVA ANDROID -->
+<section class="scene" id="v3">
+  <div class="kicker">02 · VIVA Android (Jetpack Compose)</div>
+  <h1 class="headline" style="font-size:56px;">Il tuo PC in tasca. <span style="color:var(--cobalt2);">Senza cloud.</span></h1>
+  <div class="phone-stage">
+    <div class="phone">
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-weight:900;font-size:20px;">PC &amp; PDF</span>
+          <span class="chip cobalt" style="font-size:11px;padding:4px 8px;">● Online TLS</span>
+        </div>
+        <div class="p-tabs">
+          <div class="p-tab act">PDF RAG</div>
+          <div class="p-tab">Skill</div>
+          <div class="p-tab">Drop</div>
+          <div class="p-tab">Memoria</div>
+        </div>
+      </div>
+      <div class="p-card" id="ph-rag">
+        <div style="font-size:13px;color:var(--cobalt2);font-weight:800;">RICERCA SUL PC · 4.2 MS</div>
+        <div style="font-size:18px;font-weight:700;margin-top:6px;">Macro_Lez07.pdf · pag. 14</div>
+        <div style="font-size:13px;color:var(--steel);margin-top:4px;">Equilibrio di Nash · BM25 #1</div>
+      </div>
+      <div class="p-card" id="ph-shield" style="border-color:rgba(255,79,31,0.55);background:rgba(255,79,31,0.08);">
+        <div style="font-size:13px;color:var(--ember2);font-weight:800;">⛨ PRIVACY SHIELD</div>
+        <div style="font-size:14px;color:var(--ivory);margin-top:4px;">App bancaria aperta: screenshot bloccato</div>
+      </div>
+      <div class="chip ember" id="ph-btn" style="text-align:center;padding:12px 10px;font-size:13px;">Invia foto al PC · Spatial Drop</div>
+    </div>
+    <div style="text-align:center;font-size:46px;color:var(--cobalt2);font-weight:900;">⇄</div>
+    <div class="feature-stack">
+      <div class="card feat-item" id="f1"><div><div style="font-size:26px;font-weight:800;">Pairing QR con certificato fissato</div><div style="font-size:18px;color:var(--steel);margin-top:4px;">Invito monouso da 5 minuti. Nessun token mostrato.</div></div><span class="chip cobalt">TLS PIN</span></div>
+      <div class="card feat-item" id="f2"><div><div style="font-size:26px;font-weight:800;">Spatial Drop → OCR offline nel RAG</div><div style="font-size:18px;color:var(--steel);margin-top:4px;">Foto lavagna dal telefono → cercabile sul PC in secondi.</div></div><span class="chip ember">WIN OCR</span></div>
+      <div class="card feat-item" id="f3"><div><div style="font-size:26px;font-weight:800;">Approvazione umana esplicita</div><div style="font-size:18px;color:var(--steel);margin-top:4px;">Nessuna azione GUI remota parte senza il tuo OK.</div></div><span class="chip">FAIL-CLOSED</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ACT 4: VIVA HUB / ATOMIC-SKILLS-HUB -->
+<section class="scene" id="v4">
+  <div class="kicker">03 · VIVA Hub (atomic-skills-hub)</div>
+  <h1 class="headline" style="font-size:56px;">GitHub come registry. <span style="color:var(--ember2);">Costo server: $0.</span></h1>
+  <div class="pipe-wrap">
+    <div class="pipe-row">
+      <div class="card pipe-step" id="p1"><span class="num">STEP 01</span><span class="lbl">Pull Request</span><span class="sub">Solo file .atomic-skill in JSON</span></div>
+      <div class="card pipe-step" id="p2"><span class="num">STEP 02</span><span class="lbl">10 Regole</span><span class="sub">No exec, URL jail, anti-PII, anti-bidi</span></div>
+      <div class="card pipe-step" id="p3"><span class="num">STEP 03</span><span class="lbl">Author Audit</span><span class="sub">github_user_id, età, omoglifi</span></div>
+      <div class="card pipe-step" id="p4"><span class="num">STEP 04</span><span class="lbl">Kill Switch</span><span class="sub">revoked.json blocca SHA-256 live</span></div>
+      <div class="card pipe-step" id="p5" style="border-color:rgba(59,130,246,0.6);"><span class="num" style="color:var(--cobalt2);">STEP 05</span><span class="lbl">registry.json v2</span><span class="sub">Tier T0–T3 + capability pinning</span></div>
+    </div>
+    <div class="cats-row">
+      <div class="card cat-card" id="c1"><div><div style="font-size:28px;font-weight:900;">studio/</div><div style="color:var(--steel);font-size:17px;">PDF focus, Scholar, translate</div></div><span class="chip cobalt mono">4 SKILL</span></div>
+      <div class="card cat-card" id="c2"><div><div style="font-size:28px;font-weight:900;">dev/</div><div style="color:var(--steel);font-size:17px;">VS Code, GitHub, reload, hints</div></div><span class="chip ember mono">4 SKILL</span></div>
+      <div class="card cat-card" id="c3"><div><div style="font-size:28px;font-weight:900;">daily/</div><div style="color:var(--steel);font-size:17px;">Scroll, UI hints, social tab safe</div></div><span class="chip mono">4 SKILL</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ACT 5: TRUST TIERS T0-T3 + ANTI-RUG-PULL -->
+<section class="scene" id="v5">
+  <div class="kicker">Fiducia verificabile · Anti-Rug-Pull</div>
+  <h1 class="headline" style="font-size:56px;">Sai <span style="color:var(--cobalt2);">chi</span> l'ha scritta. Sai <span style="color:var(--ember2);">cosa</span> tocca.</h1>
+  <div class="trust-grid">
+    <div>
+      <div class="tier-row" id="tr0"><div><b style="font-size:24px;">T0 · Unverified</b><div style="color:var(--steel);font-size:17px;">Account nuovo (&lt;30 gg) o import manuale → solo Dry Run</div></div><span class="chip gold">QUARANTENA</span></div>
+      <div class="tier-row" id="tr1"><div><b style="font-size:24px;">T1 · Community</b><div style="color:var(--steel);font-size:17px;">10 regole statiche + account maturo + review manuale</div></div><span class="chip">VERIFIED JSON</span></div>
+      <div class="tier-row" id="tr2"><div><b style="font-size:24px;">T2 · Verified Creator</b><div style="color:var(--steel);font-size:17px;">Storico pulito, 0 revoche, commit firmati</div></div><span class="chip cobalt">SIGNED</span></div>
+      <div class="tier-row" id="tr3" style="border-color:rgba(255,79,31,0.55);background:rgba(255,79,31,0.08);"><div><b style="font-size:24px;">T3 · Official Core</b><div style="color:var(--steel);font-size:17px;">Ownership legata a <span class="mono">github_user_id</span> immutabile</div></div><span class="chip ember">CORE</span></div>
+    </div>
+    <div class="card diff-card" id="diff-box">
+      <div>
+        <span class="chip red">Anti-Rug-Pull Diff</span>
+        <h3 style="font-size:30px;font-weight:900;margin-top:14px;">Nessun update silenzioso.</h3>
+        <div class="diff-line mono">risk: <span style="color:var(--cobalt2);">safe</span> → <span style="color:var(--ember2);">confirm</span></div>
+        <div class="diff-line mono">nuovo dominio: <span style="color:var(--danger);">example.org</span></div>
+        <div class="diff-line mono">trusted: <span style="color:var(--ivory);">false</span> (riconferma richiesta)</div>
+      </div>
+      <div style="font-size:17px;color:var(--steel);margin-top:18px;">Metadati passati agli LLM isolati in <span class="mono">&lt;untrusted_community_data&gt;</span>.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ACT 6: FINAL LOCKUP -->
+<section class="scene" id="v6">
+  <div class="kicker">Open Source · MIT · Local-First</div>
+  <h1 class="headline" style="font-size:88px;">AtoMic <span style="color:var(--ember);">×</span> VIVA <span style="color:var(--cobalt2);">×</span> Hub</h1>
+  <div class="kpi-grid">
+    <div class="card kpi-tile"><div class="big mono">12</div><div class="lbl">Skill dichiarative verificate</div></div>
+    <div class="card kpi-tile em"><div class="big mono">T0–T3</div><div class="lbl">Livelli fiducia autore</div></div>
+    <div class="card kpi-tile"><div class="big mono">$0/mo</div><div class="lbl">Infrastruttura Hub (GitHub)</div></div>
+    <div class="card kpi-tile em"><div class="big mono">73/73</div><div class="lbl">Test VIVA Desktop &amp; Bridge</div></div>
+    <div class="card kpi-tile"><div class="big mono">0</div><div class="lbl">Righe di codice eseguibile</div></div>
+    <div class="card kpi-tile em"><div class="big mono">QR TLS</div><div class="lbl">Pairing Android senza USB</div></div>
+  </div>
+  <div style="display:flex;gap:18px;">
+    <span class="chip cobalt mono" style="font-size:24px;padding:13px 28px;text-transform:none;">github.com/mimmonicotin/Viva-Android</span>
+    <span class="chip ember mono" style="font-size:24px;padding:13px 28px;text-transform:none;">atomic-skills-hub</span>
+  </div>
+</section>
+
+<div id="caption"></div>
+<div id="tl"><div id="tl-fill"></div></div>
+
+<script>
+const clamp = (x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const ease = (x)=>{x=clamp(x);return 1-Math.pow(1-x,3);};
+let TIMINGS = [[0,6],[6,13],[13,20],[20,27],[27,34],[34,40]];
+let TOTAL = 40;
+window.setTimings = (arr, total) => { TIMINGS = arr; TOTAL = total; };
+const CAPS = [
+  'AtoMic è la mano sul PC. <b>VIVA</b> collega <i>Desktop, Android e Hub</i>.',
+  '<b>VIVA Desktop</b>: PDF, Sentinella, Privacy Shield e Hub in una sola console.',
+  '<b>VIVA Android</b>: QR TLS senza USB, <i>Spatial Drop</i> e approvazione umana.',
+  '<b>VIVA Hub</b>: GitHub come registry a <i>costo 0 €</i>. Solo JSON dichiarativo.',
+  'Tier <b>T0–T3</b>, ownership <i>github_user_id</i>, diff semantico e kill switch.',
+  '<b>AtoMic × VIVA × Hub.</b> Open source, MIT, pronto oggi.',
+];
+function sop(t,a,b,f=0.22){ if(t<a-0.04||t>b+0.04)return 0; return Math.min(clamp((t-a)/f),clamp((b-t)/f)); }
+window.setTime = function(t){
+  document.getElementById('tl-fill').style.width = `${clamp(t/TOTAL)*100}%`;
+  let fl=0; for(let i=1;i<TIMINGS.length;i++){const d=Math.abs(t-TIMINGS[i][0]); if(d<0.09) fl=Math.max(fl,(1-d/0.09)*0.22);}
+  document.getElementById('flash').style.opacity=fl;
+  let cap=''; for(let i=0;i<TIMINGS.length;i++){ if(t>=TIMINGS[i][0]&&t<TIMINGS[i][1]+0.01){cap=CAPS[i];break;} }
+  document.getElementById('caption').innerHTML = cap;
+  ['v1','v2','v3','v4','v5','v6'].forEach((id,i)=>{
+    const [a,b]=TIMINGS[i], el=document.getElementById(id);
+    el.style.opacity = sop(t,a,b,0.22);
+    el.style.transform = `scale(${0.97 + ease(clamp((t-a)/Math.max(0.1,b-a))*3)*0.03})`;
+  });
+  const reveal = (ids, idx, start=0.08, step=0.14) => {
+    const [a,b]=TIMINGS[idx], p=clamp((t-a)/Math.max(0.1,b-a));
+    ids.forEach((id,k)=>{ const e=ease((p-(start+k*step))/0.14), el=document.getElementById(id); el.style.opacity=e; el.style.transform=`translateY(${(1-e)*22}px)`; });
+  };
+  reveal(['e1','e2','e3'], 0, 0.08, 0.16);
+  reveal(['d-row1','d-row2','d-row3'], 1, 0.16, 0.14);
+  reveal(['f1','f2','f3'], 2, 0.12, 0.16);
+  reveal(['p1','p2','p3','p4','p5','c1','c2','c3'], 3, 0.05, 0.09);
+  reveal(['tr0','tr1','tr2','tr3','diff-box'], 4, 0.08, 0.12);
+  document.querySelectorAll('#v6 .kpi-tile').forEach((el,k)=>{
+    const [a,b]=TIMINGS[5], p=clamp((t-a)/Math.max(0.1,b-a)), e=ease((p-(0.06+k*0.07))/0.13);
+    el.style.opacity=e; el.style.transform=`translateY(${(1-e)*20}px)`;
+  });
+};
+window.setTime(0);
+</script>
+</body>
+</html>
