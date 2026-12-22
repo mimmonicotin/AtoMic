@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "atomic-mcp"
-version = "2.5.0"
+version = "2.6.0"
 description = "Ultra-lightweight Windows AI desktop copilot with 4-6 ms local SQLite FTS5 RAG, DPI-aware UI Automation X-Ray, and fail-closed MCP server."
 readme = "README.md"
 license = {text = "MIT"}

@@ -423,10 +423,11 @@ class NvidiaOmniEngine:
         # 1. Priorità: Groq whisper-large-v3-turbo (gratis, 0.18s, zero 429, precisione top italiano/inglese)
         if self.groq_key:
             try:
+                import postproc
                 data = {
                     "model": "whisper-large-v3-turbo",
                     "response_format": "json",
-                    "prompt": "Italiano e termini tecnici: Chrome, YouTube, VS Code, Excel, PowerPoint, PDF, PowerShell.",
+                    "prompt": postproc.whisper_prompt(),
                 }
                 if self.lang in ("it", "en"):
                     data["language"] = self.lang
@@ -447,13 +448,14 @@ class NvidiaOmniEngine:
         # 2. Fallback: Gemini Transcribe / Flash
         if self._stt_client:
             try:
+                import postproc
                 from google.genai import types
                 for stt_m in ("gemini-3.5-transcribe", "gemini-3-flash-preview"):
                     try:
                         resp = self._stt_client.models.generate_content(
                             model=stt_m,
                             contents=[
-                                "Trascrivi ESATTAMENTE ciò che dice l'utente (preserva sigle, numeri, nomi file ed estensioni come .pdf, .py, .xlsx). Restituisci SOLO la trascrizione.",
+                                f"Trascrivi ESATTAMENTE ciò che dice l'utente (preserva sigle, numeri, nomi file ed estensioni come .pdf, .py, .xlsx). {postproc.whisper_prompt()} Restituisci SOLO la trascrizione.",
                                 types.Part.from_bytes(data=wav_bytes, mime_type="audio/wav"),
                             ],
                         )

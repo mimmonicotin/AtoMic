@@ -698,10 +698,13 @@ class AtoMicBridge:
         if not self.tts_enabled:
             self.toggle_voice()
         self.set_status("Dettatura Smart ON · Parla ora!")
+        import postproc
+        extras = postproc.dictation_extras()  # regole per-app (postproc.json): stile/rimpiazzi guidano la pulizia
         prompt = (
             "MODALITÀ DETTATURA SMART ATTIVA: ascolta la prossima frase che l'utente pronuncerà, "
             "ripuliscila da ripetizioni, intercalari ed errori aggiungendo punteggiatura corretta, "
             "e chiama IMMEDIATAMENTE `scrivi_testo` con il testo pulito (invio=false). Non fare commenti vocali."
+            + (f" {extras}" if extras else "")
         )
         if (self.mode == "groq_120b" or self.mode.startswith(("nv_", "fi_"))) and self.omni_engine and self.omni_engine.running:
             self.omni_engine.send_text(prompt)
