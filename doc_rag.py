@@ -13,7 +13,7 @@ import zipfile
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-_INDEX_EXTS = {".pdf", ".docx", ".txt", ".md", ".csv"}
+_INDEX_EXTS = {".pdf", ".docx", ".txt", ".md", ".csv", ".xml", ".json"}
 _SKIP_DIRS = {".git", "node_modules", "__pycache__", ".venv", "venv", "libs", "dist", "build", ".cache"}
 _MAX_PAGES_PER_PDF = 120
 _MAX_CHARS_PER_PAGE = 4500
@@ -142,7 +142,7 @@ def _resolve_folder(folder: str) -> list[Path]:
     return matched if matched else [r for r in std_roots if r.exists()]
 
 
-def index_folder(folder: str = "", max_files: int = 80, db_path: Path | None = None, ignore_sentinella: bool = False) -> dict:
+def index_folder(folder: str = "", max_files: int = 500, db_path: Path | None = None, ignore_sentinella: bool = False) -> dict:
     """Incrementally indexes supported documents in `folder`. Reuses pages when (name, size) matches.
     If VIVA Sentinella PC is running and reports 'rosso', heavy indexing is politely deferred.
     """
@@ -166,7 +166,7 @@ def index_folder(folder: str = "", max_files: int = 80, db_path: Path | None = N
             base_depth = len(root.parts)
             for dirpath, dirnames, filenames in os.walk(root):
                 cur = Path(dirpath)
-                if len(cur.parts) - base_depth >= 2:
+                if len(cur.parts) - base_depth >= 5:
                     dirnames[:] = []
                 else:
                     dirnames[:] = [d for d in dirnames if d.lower() not in _SKIP_DIRS and not d.startswith(".")]
@@ -316,32 +316,51 @@ def search_documents(query: str, folder: str = "", top_k: int = 5, auto_index: b
 
         toks = _fts_tokens(q)
         rows = []
+        pool_limit = max(24, min(120, int(top_k or 5) * 10))
+        folder_sql = ""
+        folder_params: list = []
+        if folder:
+            f_like = f"%{folder.strip().lower()}%"
+            folder_sql = " AND lower(p.path) LIKE ?"
+            folder_params = [f_like]
         if toks:
-            q_or = " OR ".join(f'"{t}"' for t in toks)
-            try:
-                rows = conn.execute(
-                    """
-                    SELECT p.path, p.page_num, d.total_pages, p.content, bm25(pages_fts) AS rank
-                    FROM pages_fts p
-                    JOIN docs d ON d.id = p.doc_id
-                    WHERE pages_fts MATCH ?
-                    ORDER BY rank ASC
-                    LIMIT ?
-                    """,
-                    (q_or, max(1, min(12, int(top_k or 5))) * 3),
-                ).fetchall()
-            except Exception:
-                rows = []
+            seen_keys: set[tuple[str, int]] = set()
+            queries = []
+            if len(toks) >= 2:
+                queries.append(" AND ".join(f'"{t}"' for t in toks))
+            queries.append(" OR ".join(f'"{t}"' for t in toks))
+            for fq in queries:
+                try:
+                    found_rows = conn.execute(
+                        f"""
+                        SELECT p.path, p.page_num, d.total_pages, p.content, p.content_norm, bm25(pages_fts) AS rank
+                        FROM pages_fts p
+                        JOIN docs d ON d.id = p.doc_id
+                        WHERE pages_fts MATCH ?{folder_sql}
+                        ORDER BY rank ASC
+                        LIMIT ?
+                        """,
+                        (fq, *folder_params, pool_limit),
+                    ).fetchall()
+                    for r in found_rows:
+                        key = (r[0], r[1])
+                        if key not in seen_keys:
+                            seen_keys.add(key)
+                            rows.append(r)
+                except Exception:
+                    continue
+                if len(rows) >= pool_limit:
+                    break
 
         q_compact = _norm_compact(q)
-        # Re-rank with exact/formula boost for math expressions (e.g. "1-q", "p(q)", "MC1=MC2")
+        # Re-rank with exact/formula boost using precomputed `content_norm`
         scored = []
-        for path_s, pg, tot, content, bm_rank in rows:
+        for path_s, pg, tot, content, c_norm, bm_rank in rows:
             c_low = content.lower()
-            c_norm = _norm_compact(content)
+            c_norm_s = c_norm or ""
             tok_hits = sum(1 for t in toks if t in c_low)
             boost = tok_hits * 2.5
-            if q_compact and len(q_compact) >= 3 and q_compact in c_norm:
+            if q_compact and len(q_compact) >= 3 and q_compact in c_norm_s:
                 boost += 8.0
             score = boost - float(bm_rank or 0.0)
             scored.append((score, path_s, pg, tot, content))
@@ -367,7 +386,7 @@ def search_documents(query: str, folder: str = "", top_k: int = 5, auto_index: b
                 scored = filtered
 
         scored.sort(key=lambda x: x[0], reverse=True)
-        best = scored[: max(1, min(8, int(top_k or 5)))]
+        best = scored[: max(1, min(16, int(top_k or 5)))]
         ms = (time.perf_counter() - t0) * 1000
         if not best:
             return f"Nessun risultato in RAG locale per '{query}' ({ms:.0f} ms)."
