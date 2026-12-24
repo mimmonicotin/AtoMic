@@ -417,6 +417,39 @@ class NvidiaOmniEngine:
             self.supports_vision = supports_vision
         self.on_status(f"{label or self.model.split('/')[-1]} · Ti ascolto")
 
+    def _refine_transcript(self, text: str) -> str:
+        """Correzione STT conservativa (stile Claude/Codex): stesso provider dell'engine, solo errori chiari, guard inclusive."""
+        if not text or os.environ.get("ATOMIC_STT_REFINE", "1") == "0":
+            return text
+        try:
+            import transcribe
+            model = "openai/gpt-oss-120b" if "groq.com" in (self.endpoint or "") else self.model
+            headers = {"Authorization": f"Bearer {self.api_key}", "Content-Type": "application/json"}
+
+            def llm_fn(prompt: str) -> str:
+                r = self._http.post(
+                    self.endpoint,
+                    headers=headers,
+                    json={
+                        "model": model,
+                        "messages": [
+                            {"role": "system", "content": transcribe.SYSTEM},
+                            {"role": "user", "content": prompt},
+                        ],
+                        "max_tokens": 200,
+                        "temperature": 0,
+                    },
+                    timeout=8,
+                )
+                if r.status_code != 200:
+                    return ""
+                return (((r.json().get("choices") or [{}])[0].get("message") or {}).get("content")) or ""
+
+            import postproc
+            return transcribe.correct_transcript(text, llm_fn, vocab=postproc.load_vocab())
+        except Exception:
+            return text
+
     def _transcribe_wav_b64(self, wav_b64: str) -> str:
         """Trascrizione fulminea (~0.18s) via Groq whisper-large-v3-turbo (priorità 1), fallback Gemini."""
         wav_bytes = base64.b64decode(wav_b64)
@@ -427,6 +460,7 @@ class NvidiaOmniEngine:
                 data = {
                     "model": "whisper-large-v3-turbo",
                     "response_format": "json",
+                    "temperature": 0,
                     "prompt": postproc.whisper_prompt(),
                 }
                 if self.lang in ("it", "en"):
@@ -500,6 +534,7 @@ class NvidiaOmniEngine:
             else:
                 self.on_status("Trascrivo...")
                 spoken_text = self._transcribe_wav_b64(data)
+                spoken_text = self._refine_transcript(spoken_text)  # correzione conservativa (solo errori chiari)
                 cleaned_low = re.sub(r"[^a-zà-ù0-9\s]", "", (spoken_text or "").lower()).strip()
                 whisper_ghosts = {
                     "grazie a tutti", "grazie", "grazie per la visione", "grazie per lascolto",

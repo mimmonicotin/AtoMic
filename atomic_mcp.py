@@ -31,7 +31,7 @@ if str(_BASE) not in sys.path:
 import win_tools
 
 MCP_PROTOCOL_VERSION = "2024-11-05"
-SERVER_INFO = {"name": "atomic", "version": "2.6.0"}
+SERVER_INFO = {"name": "atomic", "version": "2.7.0"}
 
 # Privacy Shield: never send screenshots of banking, password managers, or incognito windows to remote callers.
 _SENSITIVE_WINDOW_KEYWORDS = (

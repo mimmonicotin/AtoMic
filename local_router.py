@@ -3,6 +3,7 @@ local_router.py — Fast-Path locale a 0 ms (ZERO API, ZERO rate limit) stile Op
 Intercetta i comandi diretti in italiano e inglese e li esegue all'istante via win_tools
 senza aspettare il giro sul cloud LLM.
 """
+import difflib
 import re
 import urllib.parse
 import win_tools
@@ -313,6 +314,11 @@ def try_local_command(text: str) -> tuple[bool, str]:
                 return True, res
         # App o sito noto → apri in SILENZIO (0 LLM, 0 token, nessuna conferma vocale)
         launch = _OPEN_APPS.get(target)
+        if launch is None and len(target) >= 4:
+            # Fuzzy difflib: errori di trascrizione residui ("youtub", "statase", "whatsap") si risolvono comunque.
+            near = difflib.get_close_matches(target, list(_OPEN_APPS.keys()), n=1, cutoff=0.82)
+            if near:
+                launch = _OPEN_APPS[near[0]]
         if launch:
             res = win_tools.apri_app_o_url(launch)
             if res.startswith("Aperto"):

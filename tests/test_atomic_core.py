@@ -123,6 +123,25 @@ class TestLocalRouter(unittest.TestCase):
             self.assertTrue(ok)
             self.assertTrue(msg.startswith("Impossibile"))
 
+    def test_fast_path_open_fuzzy_recovers_transcription_errors(self):
+        cases = {
+            "apri youtub": "https://www.youtube.com",
+            "apri statase": "stata",
+            "apri whatsap": "whatsapp",
+        }
+        for say, target in cases.items():
+            with mock.patch.object(win_tools, "quick_open_windows_summary", return_value=""), \
+                 mock.patch.object(win_tools, "apri_app_o_url", return_value="Aperto: x.") as m_open:
+                ok, msg = local_router.try_local_command(say)
+                self.assertTrue(ok, say)
+                self.assertEqual(msg, "__SILENT__", say)
+                m_open.assert_called_once_with(target)
+
+    def test_fast_path_open_fuzzy_is_conservative(self):
+        with mock.patch.object(win_tools, "quick_open_windows_summary", return_value=""):
+            ok, _ = local_router.try_local_command("apri dario")
+            self.assertFalse(ok)
+
     def test_fast_path_recognizes_many_sites(self):
         cases = {
             "netflix": "https://www.netflix.com",

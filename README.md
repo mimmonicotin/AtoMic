@@ -148,6 +148,7 @@ Community `.atomic-skill` files are **100% declarative JSON** (zero Python, zero
 
 ## Key Features
 
+- **STT Precision à la Claude/Codex**: Whisper (`temperature 0`, enriched vocabulary prompt) + **conservative LLM correction pass** (only obvious errors — homophones, names, tech terms — with fail-open guards: empty/suspicious/failed ⇒ raw text kept) + **fuzzy matching** over 151 apps/sites, so residual transcription errors ("apri youtub", "apri statase") still resolve silently. Disable with `ATOMIC_STT_REFINE=0`.
 - **Micro-Pearl UI (`pearl_orb.py`) + Dark Glass Island (`ui_island.html`)**: 44×44px borderless Win32 per-pixel-alpha pearl (emerald=listen, amber=busy/speak, blue=Audio PC, violet=dictate, red=muted) + expandable dark glass card with **color-coded tool/RAG execution timeline**.
 - **Smooth AI Cursor (`ai_cursor.py`)**: 64-bit-safe Win32 `UpdateLayeredWindow` gliding cursor (pre-drawn before show — zero black boxes, click-through, `WS_EX_NOACTIVATE`, never dismisses dropdown menus).
 - **Multi-Step Agent Loop (`engine_nvidia_omni.py`)**: 10-step ceiling, **persistent `requests.Session()` keep-alive**, sliding-window screenshot replacement (keeps only the latest frame), automatic compact UIA snapshot after every GUI action, anti-loop guard, and physical mouse takeover (>50 px).
@@ -214,7 +215,9 @@ AtoMic/
 ├── continuity.py             # PC <-> Android Continuity state handoff + Spatial Drop
 ├── viva_client.py            # Optional VIVA router / Sentinella PC bridge (100% standalone when absent)
 ├── pyproject.toml            # Standard packaging for pip / uvx atomic-mcp
-├── local_router.py           # < 1 ms deterministic Fast-Path (0 LLM)
+├── local_router.py           # < 1 ms deterministic Fast-Path (0 LLM, 151 apps/sites + fuzzy)
+├── postproc.py               # Hex-style local pipeline: vocabulary + per-app rules (Smart Dictation)
+├── transcribe.py             # Conservative STT correction (Claude/Codex-style, fail-open guards)
 ├── doc_rag.py                # Lightweight SQLite FTS5 BM25 local RAG (PDF/DOCX/TXT/MD/CSV)
 ├── win_tools.py              # 39 native Windows tools + persistent DPI-aware UIA daemon
 ├── engine_nvidia_omni.py     # FreeInference/Groq/NVIDIA multi-step voice+vision+tools engine

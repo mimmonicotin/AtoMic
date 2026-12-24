@@ -23,7 +23,7 @@ import os
 from pathlib import Path
 
 # Termini base sempre presenti nel prompt di trascrizione (nomi app/tool che Whisper sbaglia di solito).
-_BASE_VOCAB = "Chrome, YouTube, VS Code, Excel, PowerPoint, PDF, PowerShell, WhatsApp, Spotify, GitHub, ChatGPT, Stata, MetaTrader"
+_BASE_VOCAB = "Chrome, YouTube, VS Code, Excel, PowerPoint, PDF, PowerShell, WhatsApp, Spotify, GitHub, ChatGPT, Stata, MetaTrader, TradingView, TikTok, Reddit, Netflix, Twitch, Canva, Figma, wordreference"
 
 
 def app_dir() -> Path:
